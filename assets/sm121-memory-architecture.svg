@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420">
+  <rect width="1120" height="420" rx="14" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="34" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="#f8fafc">2× DGX Spark (GB10 SM121) 128 GiB UMA Memory Budget &amp; nsys Decode Profile</text>
+  <text x="34" y="62" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#94a3b8">Per-Node Unified Memory Allocation (123 GiB usable Linux RAM / node · 273 GB/s per node = 546 GB/s aggregate)</text>
+
+  <text x="34" y="102" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#34d399">CO-HOSTED PRODUCTION PROFILE (--kv-cache-limit 4194304 · 4× 1M Contexts · LIVE VERIFIED)</text>
+  <rect x="34" y="114" width="1052" height="44" rx="8" fill="#1e293b"/>
+  <rect x="34"  y="114" width="322" height="44" rx="6" fill="#0ea5e9"/>
+  <rect x="358" y="114" width="216" height="44" rx="4" fill="#8b5cf6"/>
+  <rect x="576" y="114" width="133" height="44" rx="4" fill="#f59e0b"/>
+  <rect x="711" y="114" width="73"  height="44" rx="4" fill="#475569"/>
+  <rect x="786" y="114" width="300" height="44" rx="6" fill="#065f46" stroke="#10b981" stroke-width="1.2"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle">
+    <text x="195" y="141">Model 37.6 GiB</text>
+    <text x="466" y="141">4.19M KV · 25.3 GiB</text>
+    <text x="642" y="141">Voice ~15 GiB</text>
+    <text x="747" y="141">OS</text>
+    <text x="936" y="141" fill="#6ee7b7">35–37 GiB AVAILABLE / NODE</text>
+  </g>
+
+  <text x="34" y="192" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#38bdf8">DEDICATED CLUSTER PROFILE (No --kv-cache-limit · Auto-Capped at 8.39M Hot KV = 8× 1M Contexts)</text>
+  <rect x="34" y="204" width="1052" height="44" rx="8" fill="#1e293b"/>
+  <rect x="34"  y="204" width="322" height="44" rx="6" fill="#0ea5e9"/>
+  <rect x="358" y="204" width="432" height="44" rx="4" fill="#6366f1"/>
+  <rect x="792" y="204" width="90"  height="44" rx="4" fill="#475569"/>
+  <rect x="884" y="204" width="202" height="44" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle">
+    <text x="195" y="231">Model 37.6 GiB</text>
+    <text x="574" y="231">8,389,120 Hot KV Tokens · 50.5 GiB (2,634 Snapshot Slots)</text>
+    <text x="837" y="231">OS</text>
+    <text x="985" y="231" fill="#6ee7b7">23–24 GiB FREE</text>
+  </g>
+
+  <rect x="34" y="272" width="516" height="122" rx="12" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="54" y="298" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#fbbf24" letter-spacing="1">NSYS DECODE BANDWIDTH PROFILE (4.46 GB/GPU/PASS)</text>
+  <g font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#cbd5e1">
+    <text x="54" y="324">• 32× BF16 GDP in_proj (1.81 GB/GPU): 7.66 ms/rd @ 237 GB/s</text>
+    <text x="54" y="346">• BF16 lm_head (0.81 GB/GPU): 3.39 ms/rd @ 237 GB/s</text>
+    <text x="54" y="368">• NVFP4 MTP Draft Head: 0.97 ms/step @ 233 GB/s (86–87% peak)</text>
+    <text x="54" y="386" fill="#34d399">• Dual-rail 200GbE CX7 RoCE: 12.6 µs avg (1.42 ms/rd = 4.4%)</text>
+  </g>
+
+  <rect x="570" y="272" width="516" height="122" rx="12" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="590" y="298" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#38bdf8" letter-spacing="1">STORAGE, PREFIX CACHE &amp; RUNTIME INVARIANTS</text>
+  <g font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#cbd5e1">
+    <text x="590" y="324">• Zero NFS at runtime: exported core + 50G ZKV1 NVMe on both nodes</text>
+    <text x="590" y="346">• 64k warm prefix restore: 114 ms (85.8× vs 9.78 s cold prefill)</text>
+    <text x="590" y="368">• Co-host ordering: start flare-rank1 + flare-cluster before voice</text>
+    <text x="590" y="386" fill="#a78bfa">• Think-OFF: FLARE_CHAT_TEMPLATE_OVERRIDE → rtok == 0</text>
+  </g>
+</svg>
