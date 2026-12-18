@@ -1,0 +1,63 @@
+From 4b7ce601f1b2b13d59c15cf2a17a365c05b32969 Mon Sep 17 00:00:00 2001
+From: nepenth <16943149+nepenth@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 12:09:50 -0500
+Subject: [PATCH] feat(frontend,grammar_delivery): add
+ FLARE_CHAT_TEMPLATE_OVERRIDE and broadcast GRAMMAR before local GPU release
+
+---
+ helios/src/frontend/mod.rs     | 14 +++++++++++++-
+ helios/src/grammar_delivery.rs |  4 ++--
+ 2 files changed, 15 insertions(+), 3 deletions(-)
+
+diff --git a/helios/src/frontend/mod.rs b/helios/src/frontend/mod.rs
+index ee57a0d7..771e6f80 100644
+--- a/helios/src/frontend/mod.rs
++++ b/helios/src/frontend/mod.rs
+@@ -1461,7 +1461,19 @@ impl Frontend {
+             ));
+         }
+         let template_bytes = match assets.chat_template {
+-            Some(asset) if prompt_encoder == PromptEncoder::Jinja => asset.read()?,
++            Some(asset) if prompt_encoder == PromptEncoder::Jinja => {
++                if let Ok(path) = std::env::var("FLARE_CHAT_TEMPLATE_OVERRIDE") {
++                    eprintln!("[flare] overriding chat_template from {path}");
++                    std::fs::read(&path).map_err(|e| {
++                        Error::frontend(FrontendError::Template(Failure::caused_by(
++                            format!("cannot read FLARE_CHAT_TEMPLATE_OVERRIDE {path}: {e}"),
++                            e,
++                        )))
++                    })?
++                } else {
++                    asset.read()?
++                }
++            }
+             _ if prompt_encoder != PromptEncoder::Jinja => Vec::new(),
+             _ => {
+                 return Err(deepseek::invalid(
+diff --git a/helios/src/grammar_delivery.rs b/helios/src/grammar_delivery.rs
+index a9adbbb4..2b66fc63 100644
+--- a/helios/src/grammar_delivery.rs
++++ b/helios/src/grammar_delivery.rs
+@@ -2305,8 +2305,8 @@ fn process_frame_job(
+         // Always release staging on cancellation so `transfer.stream` drains cleanly,
+         // failing closed to zeroed row 0 whenever DMA rows are staged.
+         write_fail_closed_staging(staging, descriptor, job.dma_rows);
+-        publish_staging_ready(staging, job.generation);
+         maybe_broadcast_staging(broadcast_sink, staging, descriptor, job.sequence, job.dma_rows);
++        publish_staging_ready(staging, job.generation);
+         return;
+     }
+ 
+@@ -2356,8 +2356,8 @@ fn process_frame_job(
+             }
+         }
+     }
+-    publish_staging_ready(staging, job.generation);
+     maybe_broadcast_staging(broadcast_sink, staging, descriptor, job.sequence, job.dma_rows);
++    publish_staging_ready(staging, job.generation);
+ }
+ 
+ /// Rank-bound handle stored on `ExecutionManifest` linking a core's CUDA event and controller.
+-- 
+2.43.0
+

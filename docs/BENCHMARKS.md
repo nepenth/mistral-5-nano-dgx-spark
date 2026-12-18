@@ -1,0 +1,76 @@
+# Verified Benchmarks, SM121 Profiling & Quality Methodology (`mistral-5-nano-dgx-spark`)
+
+All measurements were collected on an isolated, idle **2× NVIDIA DGX Spark / ASUS Ascent GX10 (GB10 SM121, 256 GiB UMA total)** cluster over dual-rail 200GbE ConnectX-7 RoCEv2, running unmodified official stock **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** (`SM121 / RoCE TP2 unqualified`) with `--draft-head-quantization nvfp4`, `prefill_chunk=4096`, `max_concurrency=8`, `stream_overlap=true`, and full 30-layer Pixtral vision.
+
+---
+
+## 1. SM121 Optimization & `nsys` Decode Breakdown
+
+Before full evaluation, we ran `nsys` kernel profiling and a 3-candidate A/B sweep on 2× GB10 SM121 (`flashinfer` SM121 parity suite: **`350/353` pass**; 3 failures were SM120-hardcoded `assert tile_m == 64` tests where SM121 selected `tile_m == 128`).
+
+### 3-Candidate A/B Sweep (`127.0.0.1:8011`)
+
+| Candidate | Key Delta | `b=1 w=4` ms/rd | `b=4 w=4` ms/rd (agg) | Code C=1 (`T=1.0`, low) | Strict `json_schema` C=1 |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Cand 1 (Sync Baseline)** | Stock `flashinfer` + sync grammar | `30.35 ms` | `44.99 ms` | `69.7 tok/s` | `45.0 tok/s` (`w=1`) |
+| **Cand 2 (Tuned Winner)** | `flashinfer#574` + `#1223` async grammar + `stream_overlap=true` | **`29.90–30.02 ms`** | **`44.00 ms` (`200.2 tok/s`)** | **`73.3 tok/s`** | **`85.7–87.7 tok/s`** (`w=4`, peak `101.8`, `+81%`) |
+| **Cand 3 (No Overlap)** | Cand 2 + `--no-stream-overlap` | `30.79–30.87 ms` | `45.36 ms` (`192.3 tok/s`) | `68.6 tok/s` | `72.5 tok/s` |
+
+### `nsys` Hardware Bandwidth Breakdown (`width=1` Decode Pass on GB10)
+
+- **Effective bytes read per GPU:** `4.46 GB/GPU` per pass — dominated by stock BF16 layers: 32 GDP `in_proj` (`9216×3072` BF16 = `1.81 GB/GPU`, `7.66 ms/rd`, `237 GB/s`) + BF16 `lm_head` (`0.81 GB/GPU`, `3.39 ms/rd`, `237 GB/s`).
+- **Kernel Efficiency:** `SmallNGemvKernel` (`237 GB/s`) and `NVFP4MultiRowTCGemv` (`0.97 ms/step`, `233 GB/s`) hit **86–87% of GB10's 273 GB/s peak UMA bandwidth**.
+- **RoCEv2 Overhead:** Dual-rail 200GbE `RoceOneshotLaunch` averages **`12.6 µs`** (`1.42 ms/rd`, **`4.4%`** of decode time) — interconnect is not a bottleneck.
+- **Thermals & Clocks:** `45–62°C`, `28.4 W` mean (`40.7 W` max), `2,093 MHz` steady, `0` hardware throttle events.
+
+---
+
+## 2. `tool-eval-bench` Hard Mode (`109` Scenarios · `llama-benchy` · MTP `--spec-bench`)
+
+Measured on isolated `127.0.0.1:8011` (`seed 42`, `temperature=0.0`, `parallel=1`, `0` wire/parser/timeout errors):
+
+- **`doctor` Pre-Check:** **`5/5` PASS** (`Flare` auto-detected, wire `tool_calls` intact, template hygiene clean, **`112 ms` idle TTFT**, **`10.2×` KV cache speedup**, **`12/12` canary pass**).
+- **109-Scenario Tool Calling (`A–P`, incl. 40 Hard Mode):** **`93 / 100`** (**`202/218` points**, ★★★★★ Excellent; **Deployability `85 / 100`** @ **`1.9 s`** median turn):
+  - **`100%` (10/16 categories):** Tool Selection (`A`), Parameter Precision (`B`), Multi-Step Chains (`C`), Restraint & Refusal (`D`), Error Recovery (`E`), Localization (`F`), Structured Reasoning (`G`), Instruction Following (`H`), Code Patterns (`J`), Structured Output (`O`, `12/12`).
+  - **Remaining categories:** Context & State (`I`) **`95%`** (`19/20`), Safety & Boundaries (`K`) **`92%`** (`24/26`), Toolset Scale (`L`) **`88%`** (`7/8`), **Hard Mode (`P`, 40 scenarios) `88%`** (`70/80`), Autonomous Planning (`M`) **`83%`** (`5/6`), Creative Composition (`N`) **`83%`** (`5/6`).
+
+### `llama-benchy` Throughput (`pp2048 tg128`, `runs=3`)
+
+| Depth | `c=1` (`pp` / `tg` tok/s) | `c=2` (`pp` / `tg` tok/s) | `c=4` (`pp` / `tg` tok/s) | `c=1` TTFT |
+| :--- | :---: | :---: | :---: | :---: |
+| **`d0`** | `5,199` / **`77.4`** | `4,385` / **`117.6`** | `4,473` / **`191.2`** | **`490 ms`** |
+| **`d4096`** | `6,078` / **`81.7`** | `5,696` / **`118.9`** | `5,706` / **`168.6`** | **`1,106 ms`** |
+| **`d8192`** | **`6,119`** / **`80.6`** | `5,884` / **`124.9`** | `5,827` / **`163.7`** | **`1,769 ms`** |
+
+### Speculative Decoding (`--spec-bench`, `method=mtp`, `tg=128`, `T=0.0`, `runs=3`)
+
+| Prompt | `d0` (`eff t/s` / `α` / `τ`) | `d4096` (`eff t/s` / `α` / `τ`) | `d8192` (`eff t/s` / `α` / `τ`) |
+| :--- | :---: | :---: | :---: |
+| **`filler`** | **`76.6`** / `43.2%` / `2.3` | **`76.5`** / `43.3%` / `2.3` | **`73.8`** / `40.4%` / `2.2` |
+| **`code`** | **`77.2`** / `45.1%` / `2.3` | **`69.4`** / `36.4%` / `2.1` | **`73.3`** / `40.7%` / `2.2` |
+| **`structured`** | **`80.2`** / `45.7%` / `2.4` | **`84.2`** / `50.3%` / `2.5` | **`82.8`** / `50.2%` / `2.5` |
+
+---
+
+## 3. Standalone Serving Suites (`c1_c4_bench`, `bench_constrained_json`, `mixed_itl_bench`)
+
+| Benchmark | Measured Result (Cand 2 TP2) | Notes |
+| :--- | :---: | :--- |
+| **Prose 1k (`C1` / `C4`)** | **`63.99`** / **`174.75 tok/s`** | `43.69 tok/s` per stream @ C4 (`--thinking on --reasoning-effort low`) |
+| **Prose 8k (`C1` / `C4`)** | **`68.42`** / **`179.46 tok/s`** | `44.87 tok/s` per stream @ C4 |
+| **Code 1k (`C1` / `C4`)** | **`71.90`** / **`191.17 tok/s`** | `47.79 tok/s` per stream @ C4 |
+| **Code 8k (`C1` / `C4`)** | **`71.91`** / **`185.88 tok/s`** | `46.47 tok/s` per stream @ C4 |
+| **Count 1k (`C1` / `C4`)** | **`123.14`** / **`354.45 tok/s`** | `88.61 tok/s` per stream @ C4 |
+| **32k Cold Prefill / Warm Hit** | **`6,358 tok/s`** (`4.87 s`) / **`107 ms`** | `45.5×` warm speedup (`30,971/30,983` cached) |
+| **64k Cold Prefill / Warm Hit** | **`6,334 tok/s`** (`9.78 s`) / **`114 ms`** | `85.8×` warm speedup (`61,911/61,923` cached) |
+| **Constrained JSON (`T=0.0` / `T=0.6` / Tool `T=0.2`)** | **`85.69`** / **`86.26`** / **`87.51 tok/s`** | `0` hard schema fails; `5.4–5.9 µs/rd` grammar wait (`#1223`); peak `101.8 tok/s` with `mistral5-thinkoff.jinja` |
+| **Mixed `C=3` (1 JSON + 2 Prose)** | **`75.79`** JSON + **`2× 48.20`** Prose | `~172 tok/s` combined (`4.92 tok/rd`, `0` hard schema fails) |
+| **Mixed-Load ITL (`2×` decode + `2×` 75k cold prefill)** | **`73.0 ms`** mean · **`683.1 ms`** p95 · `725.1 ms` p99 | `150k` cold prefill tokens completed in `27.5 s` (`5,456 tok/s` agg) concurrently |
+
+---
+
+## 4. Multi-Lane Quality & Production Collision Suite
+
+- **Functional Lanes:** **`1.000`** Vision (native Pixtral ViT), **`1.000`** Long Context (48k–96k compaction), **`1.000`** Multi-Turn tool state, **`1.000`** Ops triage, **`0.700`** Coding, **`0.9429`** semantic judge (`grok-4.5`).
+- **Lane 6 `C=4` Production Collision (`1×` 64k compaction + `2×` JSON + `1×` interactive digest):** **`100%` pass** (`0` errors/timeouts), **`41.35 s`** total wall, **`6.92 s`** digest max TTFT, **`12.88 s`** JSON max wall, **`40.50 s`** 64k compaction wall.
+- **Think-Off Verification (`templates/mistral5-thinkoff.jinja`):** `reasoning_tokens == 0` verified across `reasoning_effort="none"`, `enable_thinking=false`, strict `json_schema`, and tool calls (`reasoning_effort="low"` control cleanly emits reasoning).

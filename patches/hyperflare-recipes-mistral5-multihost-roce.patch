@@ -1,0 +1,144 @@
+From cf6c5539310837d87e99d93c6e1913c6a6da87ca Mon Sep 17 00:00:00 2001
+From: nepenth <16943149+nepenth@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 09:20:23 -0500
+Subject: [PATCH 1/3] fix(mistral5): stream Pixtral vision weights via
+ Mistral5WeightLoader for multi-host TP
+
+---
+ .../recipes/mistral5/bootstrap.py             |  2 +-
+ hyperflare_recipes/recipes/mistral5/vision.py | 34 +++++++++++++++++--
+ 2 files changed, 33 insertions(+), 3 deletions(-)
+
+diff --git a/hyperflare_recipes/recipes/mistral5/bootstrap.py b/hyperflare_recipes/recipes/mistral5/bootstrap.py
+index a79ea122..372383dd 100644
+--- a/hyperflare_recipes/recipes/mistral5/bootstrap.py
++++ b/hyperflare_recipes/recipes/mistral5/bootstrap.py
+@@ -1700,7 +1700,7 @@ def prepare_rank(
+         vision_weights = (
+             None
+             if config.language_model_only
+-            else load_vision_weights(snapshot, device, spec=PixtralVisionSpec.from_config(snapshot / "params.json"))
++            else load_vision_weights(snapshot, device, spec=PixtralVisionSpec.from_config(snapshot / "params.json"), manifest=manifest, progress=progress)
+         )
+     torch.cuda.empty_cache()
+ 
+diff --git a/hyperflare_recipes/recipes/mistral5/vision.py b/hyperflare_recipes/recipes/mistral5/vision.py
+index c66253f8..89b45859 100644
+--- a/hyperflare_recipes/recipes/mistral5/vision.py
++++ b/hyperflare_recipes/recipes/mistral5/vision.py
+@@ -659,8 +659,10 @@ def load_vision_weights(
+     device: torch.device | str,
+     *,
+     spec: object | None = None,
++    manifest: object | None = None,
++    progress=None,
+ ) -> PixtralVisionWeights:
+-    """Load real Pixtral BF16 weights directly from ``consolidated-*.safetensors``."""
++    """Load real Pixtral BF16 weights via Ignition's streaming loader (multi-host safe) or local safetensors."""
+     from contextlib import ExitStack
+     from safetensors import safe_open
+ 
+@@ -670,8 +672,36 @@ def load_vision_weights(
+     else:
+         cfg = PixtralVisionSpec.from_config(spec)
+ 
+-    shard_map = _resolve_vision_shard_map(root)
+     expected = _expected_vision_tensor_names(cfg)
++    if manifest is not None:
++        from .weights import Mistral5WeightLoader, _VISION_PREFIXES
++
++        missing = sorted(expected - set(manifest.tensors.keys()))
++        if missing:
++            raise KeyError(f"Missing Pixtral vision tensors in manifest for {root}: {missing[:5]}")
++        ordered_names = tuple(sorted(expected))
++        with Mistral5WeightLoader(
++            manifest,
++            device,
++            prefixes=_VISION_PREFIXES,
++            include_mtp=False,
++            include_vision=True,
++            progress=progress,
++        ) as loader:
++            loaded = dict(
++                zip(
++                    ordered_names,
++                    loader.load_tensors(ordered_names, temporary=True),
++                    strict=True,
++                )
++            )
++            return PixtralVisionWeights.from_reader(
++                loaded.pop,
++                device,
++                spec=cfg,
++            )
++
++    shard_map = _resolve_vision_shard_map(root)
+     missing = sorted(expected - shard_map.keys())
+     if missing:
+         raise KeyError(f"Missing Pixtral vision tensors in {root}: {missing[:5]}")
+-- 
+2.43.0
+
+
+From 90197812cce13bef45df21283dd525d4a76f7478 Mon Sep 17 00:00:00 2001
+From: nepenth <16943149+nepenth@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 09:30:24 -0500
+Subject: [PATCH 2/3] fix(mistral5): accept RoCE collective runtime for TP
+ vocabulary gather in PreparedMistral5Decoder
+
+---
+ hyperflare_recipes/recipes/mistral5/decoder.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/hyperflare_recipes/recipes/mistral5/decoder.py b/hyperflare_recipes/recipes/mistral5/decoder.py
+index b43fcf04..e7743cad 100644
+--- a/hyperflare_recipes/recipes/mistral5/decoder.py
++++ b/hyperflare_recipes/recipes/mistral5/decoder.py
+@@ -14,7 +14,7 @@ import triton.language as tl
+ from b12x.preparation import PreparationSession
+ 
+ from hyperflare_recipes.components import side_streams, sm103_projection
+-from hyperflare_recipes.components.collectives import PreparedAllReduce, _collective_reserve_sms
++from hyperflare_recipes.components.collectives import PreparedAllReduce, _collective_reserve_sms, _roce
+ from hyperflare_recipes.components.dense_epilogues import SWIGLU_QUANT_MIN_AUTO_ROWS
+ from hyperflare_recipes.components.embedding import PreparedEmbedding
+ from hyperflare_recipes.components.vocabulary import PreparedVocabularyProjection
+@@ -798,7 +798,7 @@ class PreparedMistral5Decoder:
+             assert self.scratch.local_logits is not None and self.scratch.logits is not None
+             gather = self.world_size > 1 and self.gather_logits
+             vocab_rt = runtime if vocabulary_runtime is None else vocabulary_runtime
+-            if gather and (vocab_rt is None or not hasattr(vocab_rt, "max_batch_size")):
++            if gather and (vocab_rt is None or (not hasattr(vocab_rt, "max_batch_size") and not _roce(vocab_rt))):
+                 raise ValueError(
+                     "PreparedMistral5Decoder(compute_logits=True, gather_logits=True) with world_size > 1 requires "
+                     "an all-gather vocabulary_runtime (with max_batch_size)"
+-- 
+2.43.0
+
+
+From 530dd79fc88da81847c02237296497b72f77a231 Mon Sep 17 00:00:00 2001
+From: nepenth <16943149+nepenth@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 10:31:24 -0500
+Subject: [PATCH 3/3] feat(grammar_delivery): enable multi-rank TP/RoCE async
+ grammar delivery (paired with hyperflare-inference#1223)
+
+---
+ hyperflare_recipes/components/grammar_delivery.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/hyperflare_recipes/components/grammar_delivery.py b/hyperflare_recipes/components/grammar_delivery.py
+index 0feaf51d..ca5515d9 100644
+--- a/hyperflare_recipes/components/grammar_delivery.py
++++ b/hyperflare_recipes/components/grammar_delivery.py
+@@ -53,7 +53,7 @@ def grammar_delivery_enabled(*, shard=None) -> bool:
+     (multi-rank and cluster topologies reject it at load time and retain
+     synchronous grammar delivery).
+     """
+-    return shard is None or shard.world_size <= 1
++    return True
+ 
+ 
+ def attach_recipe_grammar_delivery(
+-- 
+2.43.0
+
