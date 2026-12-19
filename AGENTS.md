@@ -11,15 +11,14 @@ This repository documents and packages our **Hyperflare TP2 RoCEv2** serving rec
 ## Core Architecture & Serving Invariants
 
 1. **Unmodified Official Stock Weights + NVFP4 Draft Head:** Never re-quantize target weights; `--draft-head-quantization nvfp4` is mathematically lossless under speculative rejection sampling and cuts MTP draft latency to `0.97 ms/step` (`233 GB/s`).
-2. **Multi-Host TP2 RoCE Fixes:**
-   - `vision.py`: stream Pixtral weights via `Mistral5WeightLoader` so Rank 1 does not look for local checkpoint safetensors.
-   - `decoder.py`: accept RoCE collective runtime (`_roce(vocab_rt)`) for TP vocabulary gather.
-   - `grammar_delivery.py` / `hyperflare-inference#1223`: async multi-rank grammar delivery (`+81%` strict JSON, `85.7–87.7 tok/s`), with `mistral5-nano-sync-flare` retained as the 24/7 production default while the `#1223` cold-`prefill512` multi-host RoCE `two-shot` timeout is resolved upstream.
+2. **V3.1 Stack (`hyperflare-recipes#538` DCP + `#1223` `ef994bcf` + `#556`/`#616`/`#617` + `#558`):**
+   - `hyperflare-recipes#538` (DCP): shards Sparse MQA and MTP KV/DSA index caches across TP2 ranks (128-token logical pages), cutting 4.19M KV VRAM from `25.3 GiB` to **`12.7 GiB/GPU`** (`-50%`).
+   - `hyperflare-inference#1223` (incl. `ef994bcf`): `CUDA_DEVICE_MAX_CONNECTIONS=32` resolves the earlier cold-prefill RoCE `two-shot` timeout (**`20/20`** RoCE stress PASS, **`113.8–118.7 tok/s`** strict JSON).
+   - `hyperflare-recipes#558`: native `[THINK][/THINK]` prefill on `enable_thinking=false` / `reasoning_effort="none"` baked into `chat_template.jinja` (`FLARE_CHAT_TEMPLATE_OVERRIDE` no longer required).
 3. **Runtime Storage & Memory Budget:**
-   - **Zero NFS at runtime:** Exported cores + `50G` ZKV1 persistent NVMe prefix cache live on local NVMe on both nodes (`TimeoutStopSec=105` paired with `--prefix-cache-drain-on-shutdown=90s`).
-   - **Memory Budget:** Loaded footprint is `37.6 GiB/node`. Setting `--memory-limit -14G --kv-cache-limit 4194304` allocates `25.3 GiB/node` (`4.19M` hot KV tokens = `4×` full 1M contexts), leaving `35–37 GiB/node` available even with a co-hosted voice stack. Dedicated clusters removing `--kv-cache-limit` auto-cap at `8.39M` hot KV tokens (`50.5 GiB/node`, `8×` full 1M contexts) with `23–24 GiB/node` free.
-   - **Startup Ordering (Co-Hosted):** Always start `flare-rank1` + `flare-cluster` *before* co-hosted GPU services, and always pass `--tensor-parallel 2` on Rank 0.
-   - **Think-Off Enforcement:** Pair `FLARE_ALLOW_GREEDY=1` with `FLARE_CHAT_TEMPLATE_OVERRIDE=/opt/flare/templates/mistral5-thinkoff.jinja` so `enable_thinking=false` and `reasoning_effort="none"` prefill `[THINK][/THINK]` (`reasoning_tokens == 0`).
+   - **In-RAM prefix cache only (`NVIDIA/hyperflare-inference#740`):** Do not enable `--prefix-cache-disk` on GB10 until concurrent NVMe restore Xids are resolved upstream. Always export fresh cores without `--reuse-weights`.
+   - **Memory Budget:** Loaded model footprint is `34.6 GiB/node`. Setting `--memory-limit -14G --kv-cache-limit 4194304` allocates only **`12.7 GiB/node`** under DCP (`4.19M` hot KV tokens = `4×` full 1M contexts), leaving **`49–66 GiB/node`** available even with a co-hosted voice stack.
+   - **Startup Ordering (Co-Hosted):** Always start `flare-rank1` (with NO core ref arg) + `flare-cluster` (with `--tensor-parallel 2`) *before* co-hosted GPU services.
 
 ## Public Repo Hygiene (MANDATORY)
 

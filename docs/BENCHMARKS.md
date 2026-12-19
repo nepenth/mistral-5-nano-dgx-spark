@@ -4,7 +4,50 @@ All measurements were collected on an isolated, idle **2× NVIDIA DGX Spark / AS
 
 ---
 
-## 1. SM121 Optimization & `nsys` Decode Breakdown
+## 0. V3.1 (DCP `#538` + `#1223` `ef994bcf` + `#556`/`#616`/`#617` + `#558`) A/B & Isolated Full Evaluation
+
+### V3.0 vs V3.1 Apples-to-Apples A/B (Identical Prompts, Zero Contention)
+
+- **V3.0:** `hyperflare-inference` `main` (`e6ec8ebc`) + full `#1223` (`ef994bcf`), `hyperflare-recipes` `main` (`62f71150`) + `#1223` hook + `#558`, `flashinfer` `main` (`1c73b02dff`).
+- **V3.1 (Winner):** V3.0 + `hyperflare-recipes#538` (Decode Context Parallelism, 128-token logical pages on TP2) + `hyperflare-recipes#556` + `flashinfer#616` + `flashinfer#617`.
+
+| Metric | V3.0 (No DCP) | V3.1 (DCP + `#556`/`#616`/`#617`) | Delta |
+| :--- | :---: | :---: | :---: |
+| **Model VRAM / GPU** | `34.6 GiB` | `34.6 GiB` | `0` |
+| **KV Cache VRAM (4,194,304 tokens)** | `25.3 GiB/GPU` | **`12.7 GiB/GPU`** | **`-12.6 GiB/node (-50%)`** |
+| **Code 1k C1 / C4 (`agg`)** | `73.7` / `145.9 tok/s` | **`86.5`** / **`168.3 tok/s`** | **`+17.4%` / `+15.4%`** |
+| **Strict JSON 20-item C1 (`#1223`)** | `104.9 tok/s` | **`118.7 tok/s`** | **`+13.2%`** |
+| **121k Cold Prefill (`ptok=121,028`)** | `5,435 tok/s` (`22.27 s`) | **`5,770 tok/s`** (`20.98 s`) | **`+6.2%`** |
+| **121k Warm Stream TTFT** | `17 ms` | **`15 ms`** | **`-2 ms`** |
+| **Count 1k C1 / C4** | `126.7` / `385.2 tok/s` | `123.1` / `369.0 tok/s` | `-2.8%` / `-4.2%` |
+| **Prose 8k C1 (`ptok=9,836`)** | `50.0 tok/s` | `48.8 tok/s` | `-2.4%` |
+| **`#1223` RoCE Grammar Stress (20 cycles + mixed C4)** | `20/20 PASS` | **`20/20 PASS`** (`0` timeouts, `0` Xids) | `Tie` |
+
+### V3.1 Full Isolated Evaluation Suite (Exclusive Window, Zero Co-Hosted Load)
+
+Run on an isolated port (`:8000` closed, voice stack stopped, `total_wall_s = 659.4 s`) with `grok-4.5` (`T=0.0`) semantic judge:
+
+| Lane / Benchmark | V3.1 Isolated Score / Throughput | Notes |
+| :--- | :---: | :--- |
+| **`tier1_protocol`** | **`1.000`** | Native `#558` think-off (`rtok == 0`), tool call & refusal |
+| **`tier1_vision`** | **`1.000`** | 30-layer Pixtral ViT over TP2 RoCE |
+| **`lane1_longctx`** (`32k–80k`) | **`0.9933`** | Compaction handoffs + RULER multi-hop under DCP |
+| **`lane2_structured`** | **`0.9732`** | Strict `json_schema` extraction + digest grounding |
+| **`lane3_multiturn`** | **`1.000`** | Multi-turn tool-state recovery + BFCL |
+| **`lane4_coding`** | **`0.700`** | 8 executable Python/Bash items (matches baseline) |
+| **`lane5_ops`** | **`1.000`** | Strict JSON-enum diagnosis & abstention |
+| **Composite (`empirical` / `grok-4.5` judge)** | **`0.9281`** (`0.9217` / `0.9429`) | `kl_valid_prompts = 25/25`, `degeneration_clean = 0.9565` |
+| **`lane6_contention` (`C=4` Collision)** | **`1.000` PASS** (`41.67 s` wall) | `0` timeouts/errors · `8.87 s` max JSON · `7.09 s` digest TTFT |
+| **Code 1k / 8k (`C1` / `C4`)** | **`89.16` / `153.34`** · **`76.47` / `140.78 tok/s`** | Integrated isolated speed suite (`81.6 s`) |
+| **Prose 1k / 8k (`C1` / `C4`)** | **`62.89` / `94.07`** · **`60.03` / `123.22 tok/s`** | `183.4 ms` 1k C1 TTFT |
+| **Count 1k (`C1` / `C4`)** | **`119.97` / `330.42 tok/s`** | Burst structured count |
+| **Strict JSON C1 (`#1223`)** | **`113.8 tok/s`** | `+30%` vs earlier `85.7–87.7 tok/s` |
+| **32k / 64k Cold Prefill & Warm 64k** | **`5,843`** / **`5,842 tok/s`** · **`82.5 ms`** warm | In-RAM KV hit (disk prefix cache disabled per `#740`) |
+| **Mixed ITL under `2×` cold prefills** | **`27.7 ms`** p50 · **`99.4 ms`** p95 | `682.1 ms` p99 (`6.9×` lower p95 vs `683.1 ms` baseline) |
+
+---
+
+## 1. SM121 Optimization & `nsys` Decode Breakdown (V2 Baseline)
 
 Before full evaluation, we ran `nsys` kernel profiling and a 3-candidate A/B sweep on 2× GB10 SM121 (`flashinfer` SM121 parity suite: **`350/353` pass**; 3 failures were SM120-hardcoded `assert tile_m == 64` tests where SM121 selected `tile_m == 128`).
 

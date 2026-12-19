@@ -1,5 +1,5 @@
 [Unit]
-Description=Hyperflare LLM cluster rank 1 (mistral5-nano)
+Description=Hyperflare LLM cluster rank 1 (mistral5-nano-v31)
 After=network-online.target nvidia-gpu-clock-cap.service
 Wants=network-online.target nvidia-gpu-clock-cap.service
 StartLimitIntervalSec=0
@@ -10,14 +10,14 @@ User=flare
 Group=flare
 WorkingDirectory=/var/lib/flare
 Environment=HOME=/var/lib/flare
-Environment=XDG_CACHE_HOME=/var/cache
+Environment=XDG_CACHE_HOME=/var/cache/flare
 Environment=FLARE_ALLOW_GREEDY=1
 LimitNOFILE=1048576
 LimitMEMLOCK=infinity
-ExecStart=/usr/bin/taskset -c 5-9,15-19 /opt/flare/bin/flare-mistral5-eval run --rank 1 --rendezvous 192.168.100.10:29500 --gpus 0 --memory-limit -14G --kv-cache-limit 4194304 --prefix-cache-disk /var/cache/flare/prefix-cache --prefix-cache-disk-limit 50G --prefix-cache-max-age 168h --lossless-kv-compression cpu --prefix-cache-drain-on-shutdown=90s --dangerously-accept-publisher local-development --dangerously-approve-key <LOCAL_SIGNING_KEY>
+ExecStart=/usr/bin/taskset -c 5-9,15-19 /opt/flare/bin/flare-mistral5-v30 run --rank 1 --rendezvous 192.168.100.10:29500 --gpus 0 --memory-limit -14G --kv-cache-limit 4194304 --dangerously-accept-publisher local-development --dangerously-approve-key <LOCAL_SIGNING_KEY>
 Restart=always
 RestartSec=5
-TimeoutStopSec=105
+TimeoutStopSec=60
 
 [Install]
 WantedBy=multi-user.target

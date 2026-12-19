@@ -1,34 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420">
   <rect width="1120" height="420" rx="14" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
-  <text x="34" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="#f8fafc">2× DGX Spark (GB10 SM121) 128 GiB UMA Memory Budget &amp; nsys Decode Profile</text>
+  <text x="34" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="#f8fafc">2× DGX Spark (GB10 SM121) 128 GiB UMA Memory Budget — V3.1 DCP &amp; nsys Profile</text>
   <text x="34" y="62" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#94a3b8">Per-Node Unified Memory Allocation (123 GiB usable Linux RAM / node · 273 GB/s per node = 546 GB/s aggregate)</text>
 
-  <text x="34" y="102" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#34d399">CO-HOSTED PRODUCTION PROFILE (--kv-cache-limit 4194304 · 4× 1M Contexts · LIVE VERIFIED)</text>
+  <text x="34" y="102" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#34d399">V3.1 CO-HOSTED PRODUCTION PROFILE (DCP + --kv-cache-limit 4194304 · 4× 1M Contexts · LIVE VERIFIED)</text>
   <rect x="34" y="114" width="1052" height="44" rx="8" fill="#1e293b"/>
-  <rect x="34"  y="114" width="322" height="44" rx="6" fill="#0ea5e9"/>
-  <rect x="358" y="114" width="216" height="44" rx="4" fill="#8b5cf6"/>
-  <rect x="576" y="114" width="133" height="44" rx="4" fill="#f59e0b"/>
-  <rect x="711" y="114" width="73"  height="44" rx="4" fill="#475569"/>
-  <rect x="786" y="114" width="300" height="44" rx="6" fill="#065f46" stroke="#10b981" stroke-width="1.2"/>
+  <rect x="34"  y="114" width="296" height="44" rx="6" fill="#0ea5e9"/>
+  <rect x="332" y="114" width="109" height="44" rx="4" fill="#8b5cf6"/>
+  <rect x="443" y="114" width="128" height="44" rx="4" fill="#f59e0b"/>
+  <rect x="573" y="114" width="60"  height="44" rx="4" fill="#475569"/>
+  <rect x="635" y="114" width="451" height="44" rx="6" fill="#065f46" stroke="#10b981" stroke-width="1.2"/>
   <g font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle">
-    <text x="195" y="141">Model 37.6 GiB</text>
-    <text x="466" y="141">4.19M KV · 25.3 GiB</text>
-    <text x="642" y="141">Voice ~15 GiB</text>
-    <text x="747" y="141">OS</text>
-    <text x="936" y="141" fill="#6ee7b7">35–37 GiB AVAILABLE / NODE</text>
+    <text x="182" y="141">Model 34.6 GiB</text>
+    <text x="386" y="141">KV 12.7G</text>
+    <text x="507" y="141">Voice ~15 GiB</text>
+    <text x="603" y="141">OS</text>
+    <text x="860" y="141" fill="#6ee7b7">49–66 GiB AVAILABLE / NODE (-12.6 GiB KV via DCP)</text>
   </g>
 
-  <text x="34" y="192" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#38bdf8">DEDICATED CLUSTER PROFILE (No --kv-cache-limit · Auto-Capped at 8.39M Hot KV = 8× 1M Contexts)</text>
+  <text x="34" y="192" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#38bdf8">V3.1 DEDICATED CLUSTER PROFILE (DCP · No --kv-cache-limit · 8.39M Hot KV = 8× 1M Contexts)</text>
   <rect x="34" y="204" width="1052" height="44" rx="8" fill="#1e293b"/>
-  <rect x="34"  y="204" width="322" height="44" rx="6" fill="#0ea5e9"/>
-  <rect x="358" y="204" width="432" height="44" rx="4" fill="#6366f1"/>
-  <rect x="792" y="204" width="90"  height="44" rx="4" fill="#475569"/>
-  <rect x="884" y="204" width="202" height="44" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+  <rect x="34"  y="204" width="296" height="44" rx="6" fill="#0ea5e9"/>
+  <rect x="332" y="204" width="217" height="44" rx="4" fill="#6366f1"/>
+  <rect x="551" y="204" width="70"  height="44" rx="4" fill="#475569"/>
+  <rect x="623" y="204" width="463" height="44" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
   <g font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle">
-    <text x="195" y="231">Model 37.6 GiB</text>
-    <text x="574" y="231">8,389,120 Hot KV Tokens · 50.5 GiB (2,634 Snapshot Slots)</text>
-    <text x="837" y="231">OS</text>
-    <text x="985" y="231" fill="#6ee7b7">23–24 GiB FREE</text>
+    <text x="182" y="231">Model 34.6 GiB</text>
+    <text x="440" y="231">8.39M Hot KV · 25.4 GiB (DCP)</text>
+    <text x="586" y="231">OS</text>
+    <text x="854" y="231" fill="#6ee7b7">~55 GiB FREE / NODE</text>
   </g>
 
   <rect x="34" y="272" width="516" height="122" rx="12" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
@@ -41,11 +41,11 @@
   </g>
 
   <rect x="570" y="272" width="516" height="122" rx="12" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
-  <text x="590" y="298" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#38bdf8" letter-spacing="1">STORAGE, PREFIX CACHE &amp; RUNTIME INVARIANTS</text>
+  <text x="590" y="298" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#38bdf8" letter-spacing="1">V3.1 DCP, PREFIX CACHE &amp; RUNTIME INVARIANTS</text>
   <g font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#cbd5e1">
-    <text x="590" y="324">• Zero NFS at runtime: exported core + 50G ZKV1 NVMe on both nodes</text>
-    <text x="590" y="346">• 64k warm prefix restore: 114 ms (85.8× vs 9.78 s cold prefill)</text>
-    <text x="590" y="368">• Co-host ordering: start flare-rank1 + flare-cluster before voice</text>
-    <text x="590" y="386" fill="#a78bfa">• Think-OFF: FLARE_CHAT_TEMPLATE_OVERRIDE → rtok == 0</text>
+    <text x="590" y="324">• DCP (#538): 4.19M KV in 12.7 GiB/GPU (was 25.3 GiB, -50%)</text>
+    <text x="590" y="346">• 64k warm prefix hit: 82.5 ms in-RAM (disk cache off per #740)</text>
+    <text x="590" y="368">• #1223 (ef994bcf): 20/20 RoCE stress PASS · 113.8–118.7 tok/s</text>
+    <text x="590" y="386" fill="#a78bfa">• Native Think-OFF (#558): rtok == 0 baked in (no override file)</text>
   </g>
 </svg>
