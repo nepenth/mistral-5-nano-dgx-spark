@@ -13,7 +13,7 @@
 
 <p align="center">
   <strong>Production-hardened Hyperflare V3.1 TP2 RoCEv2 serving recipe (with Decode Context Parallelism &amp; async grammar) for official stock <code>mistralai/NemoChonk-Nano-95B-A7B-Preview</code> on dual NVIDIA DGX Spark / ASUS Ascent GX10 (GB10 SM121) clusters over dual-rail 200GbE ConnectX-7 RoCEv2.</strong><br />
-  <strong>93/100</strong> (<code>202/218</code>, <strong>85/100</strong> deployability @ <code>1.9 s</code> turn) on 109-scenario <code>tool-eval-bench</code> Hard Mode · <strong>0.9281</strong> isolated multi-lane composite (<strong>0.9429</strong> <code>grok-4.5</code> judge, <strong>1.000</strong> protocol/vision/multiturn/ops/Lane 6) · <strong>89.2 tok/s</strong> Code 1k C1 · <strong>113.8–118.7 tok/s</strong> constrained JSON (<code>#1223</code>, <code>20/20</code> RoCE PASS) · <strong>99.4 ms</strong> mixed ITL p95 · <strong>34.6 GiB</strong> model + <strong>12.7 GiB</strong> DCP KV (<code>4.19M</code> tokens) leaving <strong>49–66 GiB/node</strong> free alongside live co-hosted voice.
+  <strong>94/100</strong> (<code>205/218</code>, <code>99/109</code> pass, <strong>92%</strong> Hard Mode, <strong>86/100</strong> deployability @ <code>1.8 s</code> turn) on 109-scenario <code>tool-eval-bench</code> · <strong>0.9281</strong> isolated multi-lane composite (<strong>0.9429</strong> <code>grok-4.5</code> judge, <strong>1.000</strong> protocol/vision/multiturn/ops/Lane 6) · <strong>89.2 tok/s</strong> Code 1k C1 · <strong>113.8–118.7 tok/s</strong> constrained JSON (<code>#1223</code>, <code>20/20</code> RoCE PASS) · <strong>99.4 ms</strong> mixed ITL p95 · <strong>34.6 GiB</strong> model + <strong>12.7 GiB</strong> DCP KV (<code>4.19M</code> tokens) leaving <strong>49–66 GiB/node</strong> free alongside live co-hosted voice.
 </p>
 
 [Tool-Eval-Bench](#-tool-eval-bench-109-scenarios--hard-mode--llama-benchy--mtp) ·
@@ -30,15 +30,15 @@
 
 ## 🧪 `tool-eval-bench` (109 Scenarios · Hard Mode · `llama-benchy` · MTP)
 
-Verified on an isolated, idle 2× DGX Spark cluster running unmodified official stock [`mistralai/NemoChonk-Nano-95B-A7B-Preview`](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) (`tool-eval-bench v3.3.0`, `seed 42`, `T=0.0`, `parallel=1`, `100%` completion, `0` wire/parser/timeout errors, `doctor` **5/5 PASS** with **`112 ms` idle TTFT**, **`10.2×` KV cache speedup**, and **`12/12` canary pass**):
+Verified on an isolated, idle 2× DGX Spark cluster running unmodified official stock [`mistralai/NemoChonk-Nano-95B-A7B-Preview`](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) on **V3.1 DCP** (`tool-eval-bench v3.3.1.dev8+gc632cf3ff`, `seed 42`, `T=0.0`, `parallel=1`, `100%` completion, `0` wire/parser/timeout errors, `doctor` **4/4 infra PASS** with **`113 ms` idle TTFT**, **`9.2×` KV cache speedup**, and **`12/12` canary pass at `96/100`**):
 
 <p align="center">
-  <img src="assets/tool-eval-bench-mistral5-nano.png" alt="tool-eval-bench 109-scenario Hard Mode, llama-benchy, and MTP spec-bench results card for Mistral 5 Nano on 2x DGX Spark" width="100%" />
+  <img src="assets/tool-eval-bench-mistral5-nano.png" alt="tool-eval-bench 109-scenario Hard Mode and MTP spec-bench results card for Mistral 5 Nano V3.1 DCP on 2x DGX Spark" width="100%" />
 </p>
 
-- **Tool Calling (`109` scenarios, A–P incl. 40 Hard Mode):** **`93/100`** overall (**`202/218` points**, ★★★★★ Excellent, **Deployability `85/100`** @ **`1.9 s`** median turn), with **10 of 16 categories at `100%`** (including **`100%` Structured Output `O`**), **`95%`** Context & State (`I`), **`92%`** Safety & Boundaries (`K`), **`88%`** Toolset Scale (`L`), and **`88%`** Hard Mode (`P`, `70/80`).
-- **Throughput (`llama-benchy`, `pp2048 tg128`, `runs=3`):** **`77.4 tok/s`** (`c=1`) → **`117.6`** (`c=2`) → **`191.2 tok/s`** (`c=4`) at `d0` (`490 ms` TTFT); **`6,078 tok/s`** prefill / **`81.7`** (`c=1`) → **`168.6 tok/s`** (`c=4`) at `d4096`; **`6,119 tok/s`** prefill / **`80.6`** (`c=1`) → **`163.7 tok/s`** (`c=4`) at `d8192`.
-- **Depth-3 MTP Speculative Decoding (`--spec-bench`, `d0..8K`, `T=0.0`):** **`76.6–73.8 eff t/s`** (`filler`), **`77.2–69.4 eff t/s`** (`code`), and **`80.2–84.2 eff t/s`** (`structured`, `α = 50.3%`, `τ = 2.5`), with NVFP4 draft head running at `98–101 draft t/s` (`~33 steps/s`).
+- **Tool Calling (`109` scenarios, A–P incl. 40 Hard Mode):** **`94/100`** overall (**`205/218` points**, **`99` pass / `7` partial / `3` fail**, ★★★★★ Excellent, **Deployability `86/100`** @ **`1.8 s`** median turn), with **9 of 16 categories at `100%`** (including **`100%` Structured Output `O`**), **`95%`** Context & State (`I`), **`92%`** Safety & Boundaries (`K`), **`92%`** Hard Mode (`P`, `74/80`), and **`88%`** Toolset Scale (`L`).
+- **Depth-3 MTP Speculative Decoding (V3.1 `--spec-bench`, `d0..8K`, `T=0.0`, `runs=3`):** **`82.4 / 74.8 / 71.1 eff t/s`** (`code`, up to `α = 49.3%`, `τ = 2.5`), **`81.5 / 78.6 / 80.2 eff t/s`** (`structured`, `α = 48.3–49.0%`, `τ = 2.3–2.4`), and **`77.1 / 74.3 / 69.9 eff t/s`** (`filler`), with NVFP4 draft head running at `90–98 draft t/s` (`~33 steps/s`).
+- **Throughput (`llama-benchy` V2 baseline, `pp2048 tg128`, `runs=3`):** **`77.4 tok/s`** (`c=1`) → **`117.6`** (`c=2`) → **`191.2 tok/s`** (`c=4`) at `d0` (`490 ms` TTFT); **`6,078 tok/s`** prefill / **`81.7`** (`c=1`) → **`168.6 tok/s`** (`c=4`) at `d4096`; **`6,119 tok/s`** prefill / **`80.6`** (`c=1`) → **`163.7 tok/s`** (`c=4`) at `d8192`.
 
 ---
 
@@ -71,7 +71,7 @@ Verified on an isolated, idle 2× DGX Spark cluster running unmodified official 
 
 | Evaluation Suite / Lane | Score / Result | Notes |
 | :--- | :---: | :--- |
-| **`tool-eval-bench` Hard Mode (`109` scen.)** | **`93 / 100`** (`202/218`) | Deployability `85/100` · `1.9 s` median turn · `10/16` categories at `100%` |
+| **`tool-eval-bench` Hard Mode (`109` scen.)** | **`94 / 100`** (`205/218`) | Deployability `86/100` · `1.8 s` median turn · `99` pass / `7` partial / `3` fail · Hard Mode `92%` (`74/80`) |
 | **Isolated Multi-Lane Composite (`v2`)** | **`0.9281`** (`0.9217` emp / `0.9429` judge) | Exclusive isolated window (zero co-hosted traffic), `grok-4.5` `T=0` judge |
 | **Protocol (`tier1_protocol`) & Vision (`tier1_vision`)** | **`1.000`** / **`1.000`** | Native `#558` think-off (`rtok == 0`) & 30L Pixtral ViT over TP2 RoCE |
 | **Long Context (`lane1_longctx`, 32k–80k)** | **`0.9933`** | Clean compaction handoffs and multi-hop tracking under `#538` DCP |

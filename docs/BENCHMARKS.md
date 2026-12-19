@@ -44,6 +44,8 @@ Run on an isolated port (`:8000` closed, voice stack stopped, `total_wall_s = 65
 | **Strict JSON C1 (`#1223`)** | **`113.8 tok/s`** | `+30%` vs earlier `85.7–87.7 tok/s` |
 | **32k / 64k Cold Prefill & Warm 64k** | **`5,843`** / **`5,842 tok/s`** · **`82.5 ms`** warm | In-RAM KV hit (disk prefix cache disabled per `#740`) |
 | **Mixed ITL under `2×` cold prefills** | **`27.7 ms`** p50 · **`99.4 ms`** p95 | `682.1 ms` p99 (`6.9×` lower p95 vs `683.1 ms` baseline) |
+| **`tool-eval-bench` Hard Mode (`v3.3.1.dev8`)** | **`94 / 100`** (`205/218`, `99` pass) | Deployability `86/100` (`1.8 s` median) · Hard Mode `92%` (`74/80`) · `doctor` 4/4 + canary `96/100` |
+| **V3.1 MTP `--spec-bench` (`d0 / 4k / 8k`)** | **Code `82.4 / 74.8 / 71.1`** · **Struct `81.5 / 78.6 / 80.2`** | `filler`: `77.1 / 74.3 / 69.9 eff t/s` (`α = 37.9–49.3%`, `τ = 2.1–2.5`) |
 
 ---
 
