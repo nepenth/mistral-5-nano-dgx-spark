@@ -134,10 +134,27 @@ python3 benchmarks/mixed_itl_bench.py --url http://127.0.0.1:8000/v1 --model spa
 
 ## 🤝 Upstream Contributions & PR Ledger
 
-- [`local-inference-lab/hyperflare-recipes#558`](https://github.com/local-inference-lab/hyperflare-recipes/pull/558) — Native `enable_thinking=false` and `reasoning_effort="none"` `[THINK][/THINK]` prefill in Mistral 5 `chat_template.jinja` (`14/14` unit tests, eliminates `FLARE_CHAT_TEMPLATE_OVERRIDE`).
-- [`NVIDIA/hyperflare-inference#1223`](https://github.com/NVIDIA/hyperflare-inference/pull/1223#issuecomment-7867564149) — Verified `ef994bcf` (`CUDA_DEVICE_MAX_CONNECTIONS=32`) resolves the cold-prefill RoCE `two-shot` timeout on 2× GB10 (**`20/20`** alternating cold `prefill1024`/`prefill512` + mixed `C=4` PASS, **`113.8–118.7 tok/s`** strict JSON, `0` Xids).
-- [`NVIDIA/hyperflare-inference#1190`](https://github.com/NVIDIA/hyperflare-inference/pull/1190) — Raw prompt & body-limit hardening for audio/TTS endpoints (**Ready To Merge**, `0` blockers).
-- [`local-inference-lab/hyperflare-recipes#513`](https://github.com/local-inference-lab/hyperflare-recipes/pull/513#issuecomment-7848967529) — Multi-host TP2 RoCE fixes (`vision.py` `Mistral5WeightLoader` + `decoder.py` `_roce(vocab_rt)`), SM121 benchmarks (`93/100` `tool-eval-bench`, `77–191 tok/s` `llama-benchy`), and `enable_thinking=false` feedback.
+<p align="center">
+  <img src="assets/upstream-pr-status.svg" alt="Upstream Contributions and PR Ledger Status for Mistral 5 Nano V3.1 Stack as of 2026-12-20" width="100%" />
+</p>
+
+Verified upstream PR and issue statuses as of **2026-12-20**:
+
+| Upstream PR / Issue | Status | What It Contributes |
+| :--- | :---: | :--- |
+| [`local-inference-lab/hyperflare-recipes#558`](https://github.com/local-inference-lab/hyperflare-recipes/pull/558) | 🎉 **Merged** *(2026-12-20)* | Native `enable_thinking=false` and `reasoning_effort="none"` `[THINK][/THINK]` prefill + `minimal`/`medium` mapping in Mistral 5 `chat_template.jinja` (`14/14` tests, eliminates `FLARE_CHAT_TEMPLATE_OVERRIDE`) |
+| [`local-inference-lab/hyperflare-recipes#538`](https://github.com/local-inference-lab/hyperflare-recipes/pull/538) | 🎉 **Merged** *(2026-12-20)* | TP2/TP4 Decode Context Parallelism (DCP) with Vision & MTP (`-50%` KV VRAM, `+17.4%` Code C1) |
+| [`local-inference-lab/hyperflare-recipes#556`](https://github.com/local-inference-lab/hyperflare-recipes/pull/556) | 🎉 **Merged** *(2026-12-20)* | Autotune direct selected-attention tactics at `>=64` CTAs below `split_row_limit` |
+| [`local-inference-lab/flashinfer#616`](https://github.com/local-inference-lab/flashinfer/pull/616) | 🎉 **Merged** *(2026-12-20)* | Explicit direct override in `launch_sparse_paged_gqa` |
+| [`local-inference-lab/flashinfer#617`](https://github.com/local-inference-lab/flashinfer/pull/617) | 🎉 **Merged** *(2026-12-19)* | SM121 wide NVFP4 and BF16 LM-head defaults |
+| [`NVIDIA/hyperflare-inference#1255`](https://github.com/NVIDIA/hyperflare-inference/pull/1255) | 🎉 **Merged** *(2026-12-19)* | Size local GPU filter per host for multi-host deployment selection |
+| [`local-inference-lab/hyperflare-recipes#513`](https://github.com/local-inference-lab/hyperflare-recipes/pull/513) | 🎉 **Merged** | Initial Mistral 5 NemoChonk Nano recipe (contributed multi-host TP2 RoCE feedback & SM121 benchmarks) |
+| [`NVIDIA/hyperflare-inference#1223`](https://github.com/NVIDIA/hyperflare-inference/pull/1223) | ✅ **Ready To Merge** | Multi-rank TP & multi-host RoCE async `Execution.grammar_delivery` + `CUDA_DEVICE_MAX_CONNECTIONS=32` (`20/20` RoCE stress PASS, `113.8–118.7 tok/s` strict JSON) |
+| [`NVIDIA/hyperflare-inference#1190`](https://github.com/NVIDIA/hyperflare-inference/pull/1190) | ✅ **Ready To Merge** | Allow `PromptRawText` on speech-only cores & size `audio_input` `max_body_bytes` |
+| [`NVIDIA/hyperflare-inference#880`](https://github.com/NVIDIA/hyperflare-inference/pull/880) | ✅ **Ready To Merge** | Symmetric `thinking`/`enable_thinking` normalization (`8/8` probes + `/tokenize` parity) |
+| [`NVIDIA/hyperflare-inference#1163`](https://github.com/NVIDIA/hyperflare-inference/pull/1163) | ✅ **Ready To Merge** | Skip redundant pass-1 render & reuse shared prefix in `/v1/decisions` |
+| [`NVIDIA/hyperflare-inference#740`](https://github.com/NVIDIA/hyperflare-inference/issues/740) *(Issue)* | 🔬 **Open (Tracked)** | Concurrent NVMe `--prefix-cache-disk` restore Xid 13/32/69 under multi-host RoCE; V3.1 runs in-RAM 4.19M DCP KV cleanly (`0` Xids) |
+
 - **Full PR stack & local patch provenance:** see [`patches/README.md`](patches/README.md) and [`docs/BUILD.md`](docs/BUILD.md).
 
 ## License
