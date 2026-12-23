@@ -41,7 +41,7 @@ Use [`scripts/export-core.sh`](../scripts/export-core.sh):
 
 1. Install `/opt/flare/bin/flare-mistral5-eval` (`0755 root:flare`) on both nodes.
 2. Install [`templates/mistral5-thinkoff.jinja`](../templates/mistral5-thinkoff.jinja) to `/opt/flare/templates/mistral5-thinkoff.jinja` (`0644 root:flare`) on Rank 0.
-3. Install [`systemd/flare-cluster.service`](../systemd/flare-cluster.service) (Rank 0) and [`systemd/flare-rank1.service`](../systemd/flare-rank1.service) (Rank 1), or drop [`profiles/mistral5-nano-sync-flare.conf`](../profiles/mistral5-nano-sync-flare.conf) into `/etc/llm-switch/profiles/`.
+3. Install [`systemd/flare-cluster.service`](../systemd/flare-cluster.service) (Rank 0) and [`systemd/flare-rank1.service`](../systemd/flare-rank1.service) (Rank 1), or drop [`profiles/mistral5-nano-flare.conf`](../profiles/mistral5-nano-flare.conf) into `/etc/llm-switch/profiles/` and manage switching with [`nepenth/llm-switch`](https://github.com/nepenth/llm-switch) (`llm-switch validate mistral5-nano-flare`, `llm-switch switch mistral5-nano-flare`, or `llm-switch adopt mistral5-nano-flare`). Setting `COHOSTED_SERVICES=1` pauses co-hosted voice units during startup and resumes them automatically once `:8000` is ready.
 4. **Required Rank 0 Flag:** Always pass `--tensor-parallel 2` on Rank 0 when launching a TP2 core with `--gpus 0`.
 5. **Memory Budget:**
    - Loaded weights + runtime: **`37.6 GiB/node`**.

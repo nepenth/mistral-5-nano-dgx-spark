@@ -120,8 +120,10 @@ cd mistral-5-nano-dgx-spark
 # 2. Export TP2 RoCE core (after Rank 1 joins rendezvous on <WORKER_HOST>)
 RENDEZVOUS=192.168.100.10:29510 ./scripts/export-core.sh
 
-# 3. Install hardened think-off template & sanitized systemd units (or llm-switch profiles/)
+# 3. Install hardened think-off template & sanitized systemd units (or deploy via nepenth/llm-switch)
 sudo install -o root -g flare -m 0644 templates/mistral5-thinkoff.jinja /opt/flare/templates/mistral5-thinkoff.jinja
+# Using https://github.com/nepenth/llm-switch (resumes co-hosted voice stack automatically via COHOSTED_SERVICES=1):
+# llm-switch validate mistral5-nano-flare && llm-switch switch mistral5-nano-flare
 
 # 4. Verify think-off, constrained JSON, C1-C4 throughput, and mixed ITL p95
 python3 benchmarks/check_think_off.py --base-url http://127.0.0.1:8000/v1 --model spark-llm
@@ -156,6 +158,7 @@ Verified upstream PR and issue statuses as of **2026-12-20**:
 | [`NVIDIA/hyperflare-inference#740`](https://github.com/NVIDIA/hyperflare-inference/issues/740) *(Issue)* | 🔬 **Open (Tracked)** | Concurrent NVMe `--prefix-cache-disk` restore Xid 13/32/69 under multi-host RoCE; V3.1 runs in-RAM 4.19M DCP KV cleanly (`0` Xids) |
 
 - **Full PR stack & local patch provenance:** see [`patches/README.md`](patches/README.md) and [`docs/BUILD.md`](docs/BUILD.md).
+- **Cluster switching & co-hosted voice coordination:** [`nepenth/llm-switch`](https://github.com/nepenth/llm-switch) with [`profiles/mistral5-nano-flare.conf`](profiles/mistral5-nano-flare.conf) (`COHOSTED_SERVICES=1`).
 
 ## License
 
