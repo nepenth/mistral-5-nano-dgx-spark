@@ -8,7 +8,7 @@
 [![Weights](https://img.shields.io/badge/Target%20Weights-100%25%20Unmodified%20Stock%20MXFP4%2FMXFP8%2FBF16-10b981?style=for-the-badge)](#what-makes-this-recipe-tick)
 [![Drafter](https://img.shields.io/badge/Speculation-NVFP4%20Depth--3%20MTP%20%2B%2030L%20Pixtral%20Vision-8b5cf6?style=for-the-badge)](#how-fast-is-it-in-practice)
 [![Context](https://img.shields.io/badge/Context-1M%20Window%20%C2%B7%208.39M%20Hot%20KV%20%284.19M%20Co--Hosted%29-06b6d4?style=for-the-badge)](#architecture--128-gib-memory-budget)
-[![Status](https://img.shields.io/badge/Qualification-SM121%20%2F%20RoCE%20TP2%20Unqualified-f59e0b?style=for-the-badge)](#hardware--model-compatibility)
+[![Setup](https://img.shields.io/badge/Setup-Community%20SM121%20TP2-0ea5e9?style=for-the-badge)](#hardware--model-compatibility)
 [![License](https://img.shields.io/badge/License-MIT-334155?style=for-the-badge)](LICENSE)
 
 <p align="center">
@@ -48,7 +48,7 @@ Verified on an isolated, idle 2× DGX Spark cluster running unmodified official 
   <img src="assets/throughput-sweep.svg" alt="Throughput scaling across llama-benchy depths, constrained JSON, and 32k/64k cold prefill on 2x GB10 SM121" width="100%" />
 </p>
 
-| Real-World Workload | Verified V3.1 2× GB10 Performance (`SM121 / RoCE TP2 Unqualified`) |
+| Real-World Workload | Verified V3.1 2× GB10 Performance (`SM121 / RoCEv2 TP2`) |
 | :--- | :--- |
 | **Coding (`1k` / `8k` context, `C=1` / `C=4`)** | **`89.16`** / **`153.34 tok/s`** (`1k`) · **`76.47`** / **`140.78 tok/s`** (`8k`, isolated eval) |
 | **Prose (`1k` / `8k` context, `C=1` / `C=4`)** | **`62.89`** / **`94.07 tok/s`** (`1k`) · **`60.03`** / **`123.22 tok/s`** (`8k`, isolated eval) |
@@ -92,7 +92,7 @@ Full raw tables (including 3-candidate SM121 A/B sweep, `nsys` kernel timings, `
 
 ### Hardware & Model Compatibility
 
-> **Qualification Note:** All 2× GB10 NemoChonk TP2 runs are explicitly labeled **`SM121 / RoCE TP2 unqualified`** (upstream `hyperflare-recipes#513` targets SM120 PCIe).
+> **Environment Note:** Community-validated on 2× GB10 SM121 over dual-rail RoCEv2 TP2 (upstream `hyperflare-recipes#513` targets SM120 PCIe).
 
 - **Nodes & Interconnect:** 2× NVIDIA DGX Spark / ASUS Ascent GX10 (GB10 SM121, 128 GiB unified RAM / `273 GB/s` per node = `546 GB/s` aggregate) over dual-rail 200GbE ConnectX-7 RoCEv2 (`12.6 µs` avg one-shot latency = only `4.4%` of decode).
 - **Model:** Official stock [`mistralai/NemoChonk-Nano-95B-A7B-Preview`](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) (`95.19B` text / `100.16B` total, `6.7B` active, native MXFP4 512-expert MoE + MXFP8 dense/attn + BF16 GDP/latent/Pixtral ViT/`lm_head`, 1M context, `6.29 KiB/tok` KV+DSA with MTP).

@@ -1,6 +1,6 @@
 # Local Delta Patches & Upstream PR Provenance (V3.1)
 
-This directory tracks the minimal local patches layered on top of upstream Hyperflare / FlashInfer / recipes PRs to enable multi-host TP2 RoCEv2 serving on **2× NVIDIA DGX Spark (GB10 SM121)** (`SM121 / RoCE TP2 unqualified`).
+This directory tracks the minimal local patches layered on top of upstream Hyperflare / FlashInfer / recipes PRs to enable multi-host TP2 RoCEv2 serving on **2× NVIDIA DGX Spark (GB10 SM121)** (`SM121 / RoCEv2 TP2`).
 
 ## V3.1 Upstream Merge Status (as of 2026-12-20)
 

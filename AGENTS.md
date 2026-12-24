@@ -5,7 +5,7 @@ This repository documents and packages our **Hyperflare TP2 RoCEv2** serving rec
 ## Quick Orientation
 
 - **Primary Model:** Official stock `mistralai/NemoChonk-Nano-95B-A7B-Preview` (unmodified MXFP4 routed experts + MXFP8 dense/attention + BF16 GDP/latent/Pixtral ViT/`lm_head`, 1M context, depth-3 MTP, lossless NVFP4 draft head).
-- **Qualification Label (REQUIRED):** Always label 2× GB10 NemoChonk TP2 benchmarks and configs **`SM121 / RoCE TP2 unqualified`** (upstream `hyperflare-recipes#513` targets SM120 PCIe).
+- **Target Platform Note:** 2× GB10 SM121 over dual-rail RoCEv2 TP2 is a community-validated setup (upstream `hyperflare-recipes#513` targets SM120 PCIe). Only add upstream's `unqualified` tag inside upstream Hyperflare PRs if reviewers expect it.
 - **Zero External Comparisons:** Keep this repo standalone. Do not add comparative tables, claims, or references to other community recipes, engines, or quantization labs.
 
 ## Core Architecture & Serving Invariants

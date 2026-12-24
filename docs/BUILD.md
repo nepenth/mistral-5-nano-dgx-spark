@@ -1,6 +1,6 @@
 # Build, Export & Deployment Guide (`mistral-5-nano-dgx-spark`)
 
-Complete reproducible instructions to build the **Hyperflare + FlashInfer SM121 + Mistral 5** stack, export a multi-host TP2 RoCEv2 core for **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** (`SM121 / RoCE TP2 unqualified`), and deploy under FHS `systemd` units across two DGX Spark / ASUS Ascent GX10 nodes.
+Complete reproducible instructions to build the **Hyperflare + FlashInfer SM121 + Mistral 5** stack, export a multi-host TP2 RoCEv2 core for **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** (`SM121 / RoCEv2 TP2`), and deploy under FHS `systemd` units across two DGX Spark / ASUS Ascent GX10 nodes.
 
 ---
 

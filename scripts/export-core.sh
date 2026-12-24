@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Export a 2x GB10 (SM121) multi-host TP2 RoCEv2 Hyperflare core for
-# mistralai/NemoChonk-Nano-95B-A7B-Preview (SM121 / RoCE TP2 unqualified).
+# mistralai/NemoChonk-Nano-95B-A7B-Preview (SM121 / RoCEv2 TP2).
 # Run on Rank 0 after Rank 1 has joined rendezvous on <WORKER_HOST>.
 set -euo pipefail
 

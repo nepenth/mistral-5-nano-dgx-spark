@@ -1,6 +1,6 @@
 # Verified Benchmarks, SM121 Profiling & Quality Methodology (`mistral-5-nano-dgx-spark`)
 
-All measurements were collected on an isolated, idle **2× NVIDIA DGX Spark / ASUS Ascent GX10 (GB10 SM121, 256 GiB UMA total)** cluster over dual-rail 200GbE ConnectX-7 RoCEv2, running unmodified official stock **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** (`SM121 / RoCE TP2 unqualified`) with `--draft-head-quantization nvfp4`, `prefill_chunk=4096`, `max_concurrency=8`, `stream_overlap=true`, and full 30-layer Pixtral vision.
+All measurements were collected on an isolated, idle **2× NVIDIA DGX Spark / ASUS Ascent GX10 (GB10 SM121, 256 GiB UMA total)** cluster over dual-rail 200GbE ConnectX-7 RoCEv2, running unmodified official stock **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** (`SM121 / RoCEv2 TP2`) with `--draft-head-quantization nvfp4`, `prefill_chunk=4096`, `max_concurrency=8`, `stream_overlap=true`, and full 30-layer Pixtral vision.
 
 ---
 

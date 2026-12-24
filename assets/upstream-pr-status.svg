@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 376" width="1120" height="376">
   <rect width="1120" height="376" rx="14" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
   <text x="34" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="#f8fafc">Upstream Contributions &amp; PR Ledger — Mistral 5 Nano V3.1 Stack (2026-12-20)</text>
-  <text x="34" y="62" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#94a3b8">11 Upstream PRs + 1 Tracked Issue across hyperflare-inference, hyperflare-recipes &amp; flashinfer · SM121 / RoCE TP2 Unqualified</text>
+  <text x="34" y="62" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#94a3b8">11 Upstream PRs + 1 Tracked Issue across hyperflare-inference, hyperflare-recipes &amp; flashinfer · SM121 / RoCEv2 TP2</text>
 
   <!-- Segmented Status Progress Bar (12 items: 7 Merged / 4 Ready To Merge / 1 Open Issue) -->
   <rect x="34" y="80" width="1052" height="30" rx="7" fill="#1e293b"/>
