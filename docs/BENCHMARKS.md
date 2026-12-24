@@ -1,6 +1,47 @@
 # Verified Benchmarks, SM121 Profiling & Quality Methodology (`mistral-5-nano-dgx-spark`)
 
-All measurements were collected on an isolated, idle **2× NVIDIA DGX Spark / ASUS Ascent GX10 (GB10 SM121, 256 GiB UMA total)** cluster over dual-rail 200GbE ConnectX-7 RoCEv2, running unmodified official stock **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** (`SM121 / RoCEv2 TP2`) with `--draft-head-quantization nvfp4`, `prefill_chunk=4096`, `max_concurrency=8`, `stream_overlap=true`, and full 30-layer Pixtral vision.
+All measurements were collected on an isolated, idle **2× NVIDIA DGX Spark / ASUS Ascent GX10 (GB10 SM121, 256 GiB UMA total)** cluster over dual-rail 200GbE ConnectX-7 RoCEv2, running unmodified official stock **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** (`SM121 / RoCEv2 TP2`) with full 30-layer Pixtral vision.
+
+---
+
+## -1. Recipe v3.2 (`BF12` LM + `MXFP8` GDP/Draft + `MTP-7` + `#1364` Async Grammar + `#1407` Vision Guard)
+
+### Recipe v3.2b vs Recipe v3.2a (Async Multi-Rank Grammar Toggle) vs Recipe v3.1 DCP
+
+- **Recipe v3.2 Stack:** `hyperflare-inference` (`#1364`, `#1264`, `#1359`, `#1324`, `#1336`, `#1389`, `#1349`, `#880`, `#1407`), `flashinfer` `main` (`a6abb9fe`, incl. `#703`, `#714`, `#740`), `hyperflare-recipes` `main` (`99bb1183`, incl. `#552`, `#538`, `#558`, `#542`, `#582`, `#609`/`#610`, `#664`, `#679`, `#683`) + `#632` + `#619` + `#629` + `#630` + `#631` + `#628` + `#543` + `#561` + `grammar_delivery_enabled() -> True` (v3.2b).
+- **Export Flags:** `--ranks 2 --roce-ring --max-concurrency 32 --prefill-chunk-size 4096 --mtp-draft-tokens 7 --speculative-token-capacity 128 --include-no-mtp --lm-head-quantization bf12 --gdp-quantization mxfp8 --draft-head-quantization mxfp8 --packed-prefill --mixed-prefill --autotune-effort default`.
+- **Runtime Footprint:** `34.23 GiB` loaded + `13.1 GiB` for `4,194,304` DCP KV tokens (`32,768` pages, `580` shared snapshot slots), **`66 / 67 GiB/node` `MemAvailable`**, `83.6 s` boot, `0 B` swap, `0` Xids.
+
+| Metric | Recipe v3.1 DCP | Recipe v3.2a (sync `w=1`) | **Recipe v3.2b (async `#1364`)** |
+| :--- | :---: | :---: | :---: |
+| **Prose 1k / 8k (`C=1`)** | `62.89 / 60.03 t/s` | `74.88 / 76.05 t/s` | **`79.22 / 72.30 t/s`** |
+| **Prose 1k / 8k (`C=4` agg)** | `94.07 / 123.22 t/s` | `200.85 / 215.94 t/s` | **`214.78 / 186.59 t/s`** |
+| **Code 1k / 8k (`C=1`)** | `89.16 / 76.47 t/s` | `92.58 / 96.91 t/s` | **`100.47 / 90.27 t/s`** |
+| **Code 1k / 8k (`C=4` agg)** | `153.34 / 140.78 t/s` | `231.50 / 224.27 t/s` | **`229.76 / 208.45 t/s`** |
+| **Count 1k (`C=1` / `C=4` agg)** | `119.97 / 330.42 t/s` | `144.01 / 412.59 t/s` | **`143.50 / 462.61 t/s`** |
+| **32k / 64k Cold Prefill** | `5,843 / 5,842 t/s` | `6,653 / 6,645 t/s` | **`6,585 / 6,601 t/s`** (`6,796 / 6,765` in eval) |
+| **32k / 64k Warm TTFT (in-RAM)** | `— / 82.5 ms` | `79 / 84 ms` | **`61 / 62 ms`** |
+| **Strict JSON `T=0.0` / `T=0.6` (`24/24`)** | `113.8 t/s` | `56.99 t/s` | **`103.81 / 105.99 t/s`** (max `114.78`) |
+| **Strict JSON Tool `T=0.2` / Think-ON `T=0.6`** | `—` | `—` | **`99.86 / 92.45 t/s`** (`24/24` exact) |
+| **Mixed `C=3` (1 JSON + 2 unconstrained)** | `—` | `—` | **`82.69` + `2× 53.16 t/s`** (`truncated=0`) |
+| **JSON C=1 (`spark-eval-v2`)** | `113.8 t/s` | `—` | **`136.04 t/s`** |
+| **Mixed ITL (`2× 75k` cold prefill)** | `27.7 ms` p50 / `99.4 ms` p95 | `35.7` mean / `23.8` p50 | **`21.2 ms` p50 / `41.6 ms` mean / `215.6 ms` p95 / `231.7 ms` max** |
+| **20× Cold RoCE Stress** | `20/20 PASS` | `—` | **`20/20 PASS`** (`1.47 s` mean, `1.54 s` max) |
+| **Vision `256×256` RGB (`#1407`, `--mixed-prefill`)** | `1.000` | `9/9 PASS` | **`9/9 PASS`** (`text_first`, `image_first`, concurrent) |
+| **`#1264` `thinking_token_budget=128`** | `—` | `PASS` (`rtok=128`) | **`PASS`** (`rtok=128`, `cuts: 0 → 1`) |
+
+### Recipe v3.2b Full Isolated Evaluation (`spark-eval-v2` & `tool-eval-bench` Hard Mode)
+
+- **`spark-eval-v2`** (`total_wall_s = 734.86 s`, `speed_suite_wall_s = 72.72 s`):
+  - **`composite_v2`:** **`0.9307`** (`empirical_v2 = 0.9194`, **`semantic_judge_v2 = 0.9571`**) · `kl_valid_prompts = 25/25`.
+  - **Lanes:** `tier1_protocol = 1.000`, `tier1_vision = 1.000`, **`lane1_longctx = 1.000`**, `lane2_structured = 0.9524`, `lane3_multiturn = 1.000`, `lane4_coding = 0.700` *(2 `finish_reason=length` overthinks)*, `lane5_ops = 1.000`, `degeneration_clean_rate = 0.9565` *(`hard_gates_pass = 0.0` solely from those 2 `lane4` length closures; identical to v3.1)*.
+  - **`lane6_contention` (`C=4` collision):** **`1.000` PASS** (`37.493 s` wall, `json_max_s = 6.268 s`, `long_max_s = 37.466 s`, `digest_ttft_max_s = 8.19 s`, `0` timeouts/errors).
+  - **Integrated Speed Suite:** `prose 1k/8k C1` `69.07 / 73.14` (`C4`: `150.89 / 105.45`), `code 1k/8k C1` `61.56 / 58.63` (`C4`: `190.13 / 147.75`), `count 1k C1/C4` `124.53 / 345.46`, `json C1` **`136.04 t/s`**, `ttft 1k C1` **`163.8 ms`**, `32k/64k prefill` **`6,795.7 / 6,764.6 t/s`** (`4.54 / 9.10 s`), `warm 64k` **`85.5 ms`**, `mixed ITL p50/p95/p99/max` **`20.46 / 194.27 / 198.14 / 203.98 ms`**.
+- **`tool-eval-bench v3.3.1.dev12` Hard Mode** (`109` scenarios, `seed 42`, `T=0.0`, `parallel=1`, `889.2 s` total wall):
+  - **Overall:** **`96 / 100`** (`210 / 218` points, **`103` pass / `4` partial / `2` fail**, ★★★★★ Excellent) · **Deployability `88 / 100`** (`1.73 s` median turn, `responsiveness 70`) · **`safety_gate: PASS` (`0` safety warnings)**.
+  - **Category Breakdown (`13/16` at `100%`):** `A–K`, `N`, `O` = **`100%`** · `P` Hard Mode = **`92%`** (`74/80`, `36` pass / `2` partial / `2` fail) · `L` Toolset Scale = **`88%`** (`7/8`) · `M` Autonomous Planning = **`83%`** (`5/6`).
+  - **Non-pass scenarios:** `TC-37` (partial, 1pt), `TC-51` (partial, 1pt), `TC-84` (partial, 1pt), `TC-89` (fail, 0pt), `TC-104` (fail, 0pt), `TC-108` (partial, 1pt).
+- **Live 1:1 Wall-Clock SSE Capture (`assets/streaming-demo-v32.{svg,png}`):** Prose `190` tok (`82 ms` TTFT, `2.74 s`, **`71.0 t/s`**), Code `193` tok (`117 ms` TTFT, `2.13 s`, **`95.3 t/s`**), Strict JSON `176` tok (`117 ms` TTFT, `1.44 s`, **`131.8 t/s`**).
 
 ---
 

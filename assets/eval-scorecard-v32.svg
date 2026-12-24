@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" font-family="Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#111b36"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="620" rx="18" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1200" height="6" rx="3" fill="url(#accent)"/>
+
+  <text x="48" y="54" fill="#94a3b8" font-size="13" font-weight="600" letter-spacing="2">EVAL SCORECARD · 2× DGX SPARK (GB10 SM121) · ROCE V2 TP2</text>
+  <text x="48" y="96" fill="#f8fafc" font-size="32" font-weight="800">Mistral 5 Nano — Recipe v3.1 vs v3.2 Eval Results</text>
+  <text x="48" y="124" fill="#cbd5e1" font-size="15">C=32 · 4.19M DCP KV · BF12 LM Head · MXFP8 GDP/Draft · MTP-7 · Async Grammar (#1364)</text>
+
+  <rect x="926" y="76" width="12" height="12" rx="2" fill="#0ea5e9"/>
+  <text x="945" y="87" fill="#cbd5e1" font-size="13" font-weight="600">v3.1</text>
+  <rect x="1002" y="76" width="12" height="12" rx="2" fill="#10b981"/>
+  <text x="1021" y="87" fill="#f8fafc" font-size="13" font-weight="700">v3.2 (Prod)</text>
+
+  <g transform="translate(48,154)">
+    <rect width="540" height="398" rx="14" fill="#131d36" stroke="#26365f"/>
+    <text x="26" y="38" fill="#f8fafc" font-size="18" font-weight="700">spark-eval-v2 Quality Lanes</text>
+    <text x="26" y="58" fill="#94a3b8" font-size="12">Scale: 0.00 – 1.00 (higher is better)</text>
+
+    <text x="26" y="98" fill="#e2e8f0" font-size="13.5" font-weight="600">composite_v2</text>
+    <text x="514" y="98" text-anchor="end" fill="#10b981" font-size="13" font-weight="700">0.9307 (+0.0026)</text>
+    <rect x="26" y="108" width="488" height="10" rx="4" fill="#1e293b"/>
+    <rect x="26" y="108" width="453" height="10" rx="4" fill="#0ea5e9"/>
+    <rect x="26" y="121" width="488" height="12" rx="4" fill="#1e293b"/>
+    <rect x="26" y="121" width="454" height="12" rx="4" fill="#10b981"/>
+
+    <text x="26" y="162" fill="#e2e8f0" font-size="13.5" font-weight="600">semantic_judge_v2</text>
+    <text x="514" y="162" text-anchor="end" fill="#10b981" font-size="13" font-weight="700">0.9571 (+0.0142)</text>
+    <rect x="26" y="172" width="488" height="10" rx="4" fill="#1e293b"/>
+    <rect x="26" y="172" width="460" height="10" rx="4" fill="#0ea5e9"/>
+    <rect x="26" y="185" width="488" height="12" rx="4" fill="#1e293b"/>
+    <rect x="26" y="185" width="467" height="12" rx="4" fill="#10b981"/>
+
+    <text x="26" y="226" fill="#e2e8f0" font-size="13.5" font-weight="600">lane1_longctx_score</text>
+    <text x="514" y="226" text-anchor="end" fill="#10b981" font-size="13" font-weight="700">1.000 (+0.0067)</text>
+    <rect x="26" y="236" width="488" height="10" rx="4" fill="#1e293b"/>
+    <rect x="26" y="236" width="485" height="10" rx="4" fill="#0ea5e9"/>
+    <rect x="26" y="249" width="488" height="12" rx="4" fill="#1e293b"/>
+    <rect x="26" y="249" width="488" height="12" rx="4" fill="#10b981"/>
+
+    <text x="26" y="290" fill="#e2e8f0" font-size="13.5" font-weight="600">lane2_structured_score</text>
+    <text x="514" y="290" text-anchor="end" fill="#cbd5e1" font-size="13" font-weight="700">0.9524 (-0.0208)</text>
+    <rect x="26" y="300" width="488" height="10" rx="4" fill="#1e293b"/>
+    <rect x="26" y="300" width="475" height="10" rx="4" fill="#0ea5e9"/>
+    <rect x="26" y="313" width="488" height="12" rx="4" fill="#1e293b"/>
+    <rect x="26" y="313" width="465" height="12" rx="4" fill="#10b981"/>
+
+    <text x="26" y="354" fill="#e2e8f0" font-size="13.5" font-weight="600">degeneration_clean_rate</text>
+    <text x="514" y="354" text-anchor="end" fill="#cbd5e1" font-size="13" font-weight="700">0.9565 (tie · 2 lane4)</text>
+    <rect x="26" y="364" width="488" height="10" rx="4" fill="#1e293b"/>
+    <rect x="26" y="364" width="467" height="10" rx="4" fill="#0ea5e9"/>
+    <rect x="26" y="377" width="488" height="12" rx="4" fill="#1e293b"/>
+    <rect x="26" y="377" width="467" height="12" rx="4" fill="#10b981"/>
+  </g>
+
+  <g transform="translate(612,154)">
+    <rect width="540" height="202" rx="14" fill="#131d36" stroke="#26365f"/>
+    <text x="26" y="38" fill="#f8fafc" font-size="18" font-weight="700">tool-eval-bench Hard Mode (109 scenarios)</text>
+    <text x="26" y="58" fill="#94a3b8" font-size="12">T=0.0 · seed=42 · parallel=1 · 0 safety warnings</text>
+
+    <g transform="translate(26,76)">
+      <rect width="154" height="102" rx="10" fill="#192544" stroke="#2c3f70"/>
+      <text x="16" y="26" fill="#94a3b8" font-size="11.5" font-weight="600">OVERALL SCORE</text>
+      <text x="16" y="68" fill="#38bdf8" font-size="34" font-weight="800">96/100</text>
+      <text x="16" y="90" fill="#cbd5e1" font-size="11">103 pass · 4 part · 2 fail</text>
+    </g>
+    <g transform="translate(193,76)">
+      <rect width="154" height="102" rx="10" fill="#192544" stroke="#2c3f70"/>
+      <text x="16" y="26" fill="#94a3b8" font-size="11.5" font-weight="600">DEPLOYABILITY</text>
+      <text x="16" y="68" fill="#10b981" font-size="34" font-weight="800">88/100</text>
+      <text x="16" y="90" fill="#cbd5e1" font-size="11">vs 86 on v3.1 (+2)</text>
+    </g>
+    <g transform="translate(360,76)">
+      <rect width="154" height="102" rx="10" fill="#192544" stroke="#2c3f70"/>
+      <text x="16" y="26" fill="#94a3b8" font-size="11.5" font-weight="600">MEDIAN TURN</text>
+      <text x="16" y="68" fill="#a78bfa" font-size="32" font-weight="800">1.73 s</text>
+      <text x="16" y="90" fill="#cbd5e1" font-size="11">wall 889.2 s (210/218)</text>
+    </g>
+  </g>
+
+  <g transform="translate(612,376)">
+    <rect width="540" height="176" rx="14" fill="#131d36" stroke="#26365f"/>
+    <text x="26" y="36" fill="#f8fafc" font-size="18" font-weight="700">Gates &amp; Key Speed Wins (vs v3.1)</text>
+
+    <g transform="translate(26,54)">
+      <rect width="114" height="34" rx="8" fill="#0f2f2b" stroke="#10b981"/>
+      <text x="57" y="22" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">Protocol 1.0</text>
+    </g>
+    <g transform="translate(150,54)">
+      <rect width="114" height="34" rx="8" fill="#0f2f2b" stroke="#10b981"/>
+      <text x="57" y="22" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">Vision 1.0</text>
+    </g>
+    <g transform="translate(274,54)">
+      <rect width="114" height="34" rx="8" fill="#0f2f2b" stroke="#10b981"/>
+      <text x="57" y="22" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">Lane 6 1.0</text>
+    </g>
+    <g transform="translate(398,54)">
+      <rect width="116" height="34" rx="8" fill="#162847" stroke="#0ea5e9"/>
+      <text x="58" y="22" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">JSON 24/24</text>
+    </g>
+
+    <text x="26" y="120" fill="#94a3b8" font-size="12">CODE 1k C=1</text>
+    <text x="26" y="146" fill="#10b981" font-size="19" font-weight="800">100.5 t/s</text>
+    <text x="118" y="146" fill="#cbd5e1" font-size="12">(+12.7%)</text>
+
+    <text x="196" y="120" fill="#94a3b8" font-size="12">PREFILL 32K</text>
+    <text x="196" y="146" fill="#10b981" font-size="19" font-weight="800">6,796 t/s</text>
+    <text x="288" y="146" fill="#cbd5e1" font-size="12">(+16.3%)</text>
+
+    <text x="366" y="120" fill="#94a3b8" font-size="12">256×256 RGB (#1407)</text>
+    <text x="366" y="146" fill="#38bdf8" font-size="19" font-weight="800">9/9</text>
+    <text x="404" y="146" fill="#cbd5e1" font-size="12">solo + conc.</text>
+  </g>
+
+  <text x="48" y="588" fill="#64748b" font-size="12">github.com/nepenth/mistral-5-nano-dgx-spark · #1264 budget cut PASS · Boot 83.6 s · 66–67 GiB free · Swap 0 B · 0 Xids</text>
+</svg>

@@ -1,67 +1,73 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" width="1120" height="430">
   <rect width="1120" height="430" rx="14" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
-  <text x="34" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="#f8fafc">Throughput Scaling: llama-benchy (d0–d8192) &amp; V3.1 DCP / #1223 Constrained JSON</text>
-  <text x="34" y="62" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#94a3b8">Mistral 5 Nano (NemoChonk 95B) · V3.1 (DCP #538 + #1223 Async Grammar + SM121 FlashInfer) · Dual-Rail 200GbE CX7 RoCEv2</text>
+  <text x="34" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="#f8fafc">Throughput Scaling: Recipe v3.2 (c1_c4_bench · Strict JSON · Cold Prefill)</text>
+  <text x="34" y="62" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#94a3b8">Mistral 5 Nano (NemoChonk 95B) · BF12 LM + MXFP8 GDP/Draft + MTP-7 + Async Grammar (#1364) · Dual-Rail 200GbE CX7 RoCEv2</text>
 
-  <text x="34" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#38bdf8">DECODE THROUGHPUT (tok/s, pp2048 tg128)</text>
+  <text x="34" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#38bdf8">DECODE THROUGHPUT (tok/s, think-off, C=1 / C=2 / C=4 agg)</text>
   <g stroke="#1e293b" stroke-width="1">
     <line x1="66" y1="340" x2="540" y2="340"/>
-    <line x1="66" y1="285" x2="540" y2="285" stroke-dasharray="4 4"/>
-    <line x1="66" y1="230" x2="540" y2="230" stroke-dasharray="4 4"/>
-    <line x1="66" y1="175" x2="540" y2="175" stroke-dasharray="4 4"/>
+    <line x1="66" y1="296" x2="540" y2="296" stroke-dasharray="4 4"/>
+    <line x1="66" y1="252" x2="540" y2="252" stroke-dasharray="4 4"/>
+    <line x1="66" y1="208" x2="540" y2="208" stroke-dasharray="4 4"/>
+    <line x1="66" y1="164" x2="540" y2="164" stroke-dasharray="4 4"/>
     <line x1="66" y1="120" x2="540" y2="120" stroke-dasharray="4 4"/>
   </g>
   <g font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#64748b" text-anchor="end">
-    <text x="58" y="344">0</text><text x="58" y="289">50</text><text x="58" y="234">100</text><text x="58" y="179">150</text><text x="58" y="124">200</text>
+    <text x="58" y="344">0</text><text x="58" y="300">50</text><text x="58" y="256">100</text><text x="58" y="212">150</text><text x="58" y="168">200</text><text x="58" y="124">250</text>
   </g>
-  <rect x="92"  y="255" width="34" height="85"  rx="4" fill="#38bdf8"/><text x="109" y="249" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#e2e8f0">77.4</text>
-  <rect x="130" y="211" width="34" height="129" rx="4" fill="#10b981"/><text x="147" y="205" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#e2e8f0">117.6</text>
-  <rect x="168" y="130" width="34" height="210" rx="4" fill="#8b5cf6"/><text x="185" y="124" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#e2e8f0">191.2</text>
-  <text x="147" y="362" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#cbd5e1">d0</text>
-  <rect x="248" y="250" width="34" height="90"  rx="4" fill="#38bdf8"/><text x="265" y="244" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#e2e8f0">81.7</text>
-  <rect x="286" y="209" width="34" height="131" rx="4" fill="#10b981"/><text x="303" y="203" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#e2e8f0">118.9</text>
-  <rect x="324" y="155" width="34" height="185" rx="4" fill="#8b5cf6"/><text x="341" y="149" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#e2e8f0">168.6</text>
-  <text x="303" y="362" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#cbd5e1">d4096</text>
-  <rect x="404" y="251" width="34" height="89"  rx="4" fill="#38bdf8"/><text x="421" y="245" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#e2e8f0">80.6</text>
-  <rect x="442" y="203" width="34" height="137" rx="4" fill="#10b981"/><text x="459" y="197" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#e2e8f0">124.9</text>
-  <rect x="480" y="160" width="34" height="180" rx="4" fill="#8b5cf6"/><text x="497" y="154" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" font-weight="700" fill="#e2e8f0">163.7</text>
-  <text x="459" y="362" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#cbd5e1">d8192</text>
+  <!-- Prose 1k: 79.2 / 128.1 / 214.8 -->
+  <rect x="86" y="270" width="30" height="70" rx="4" fill="#38bdf8"/><text x="101" y="264" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#e2e8f0">79.2</text>
+  <rect x="120" y="227" width="30" height="113" rx="4" fill="#10b981"/><text x="135" y="221" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#e2e8f0">128.1</text>
+  <rect x="154" y="151" width="30" height="189" rx="4" fill="#8b5cf6"/><text x="169" y="145" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#e2e8f0">214.8</text>
+  <text x="135" y="362" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#cbd5e1">Prose 1k</text>
 
-  <rect x="130" y="384" width="12" height="12" rx="3" fill="#38bdf8"/><text x="148" y="394" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#cbd5e1">c=1</text>
-  <rect x="210" y="384" width="12" height="12" rx="3" fill="#10b981"/><text x="228" y="394" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#cbd5e1">c=2 agg</text>
-  <rect x="310" y="384" width="12" height="12" rx="3" fill="#8b5cf6"/><text x="328" y="394" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#cbd5e1">c=4 agg</text>
+  <!-- Code 1k: 100.5 / 143.3 / 229.8 -->
+  <rect x="242" y="252" width="30" height="88" rx="4" fill="#38bdf8"/><text x="257" y="246" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#e2e8f0">100.5</text>
+  <rect x="276" y="214" width="30" height="126" rx="4" fill="#10b981"/><text x="291" y="208" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#e2e8f0">143.3</text>
+  <rect x="310" y="138" width="30" height="202" rx="4" fill="#8b5cf6"/><text x="325" y="132" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#e2e8f0">229.8</text>
+  <text x="291" y="362" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#cbd5e1">Code 1k</text>
+
+  <!-- Code 8k: 90.3 / 137.6 / 208.5 -->
+  <rect x="398" y="261" width="30" height="79" rx="4" fill="#38bdf8"/><text x="413" y="255" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#e2e8f0">90.3</text>
+  <rect x="432" y="219" width="30" height="121" rx="4" fill="#10b981"/><text x="447" y="213" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#e2e8f0">137.6</text>
+  <rect x="466" y="157" width="30" height="183" rx="4" fill="#8b5cf6"/><text x="481" y="151" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#e2e8f0">208.5</text>
+  <text x="447" y="362" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#cbd5e1">Code 8k</text>
+
+  <rect x="130" y="384" width="12" height="12" rx="3" fill="#38bdf8"/><text x="148" y="394" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#cbd5e1">C=1</text>
+  <rect x="210" y="384" width="12" height="12" rx="3" fill="#10b981"/><text x="228" y="394" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#cbd5e1">C=2 agg</text>
+  <rect x="310" y="384" width="12" height="12" rx="3" fill="#8b5cf6"/><text x="328" y="394" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#cbd5e1">C=4 agg</text>
 
   <line x1="572" y1="86" x2="572" y2="400" stroke="#1e293b" stroke-width="1.5"/>
-  <text x="602" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#a78bfa">V3.1 ISOLATED JSON, CODE &amp; LONG-CONTEXT PREFILL</text>
+  <text x="602" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#a78bfa">RECIPE v3.2 JSON, BURST COUNT &amp; COLD PREFILL</text>
 
   <g font-family="DejaVu Sans, Arial, sans-serif" font-size="12">
-    <text x="602" y="132" fill="#cbd5e1">Strict JSON (Sync w=1 Baseline)</text>
+    <text x="602" y="132" fill="#cbd5e1">Strict JSON (v3.2a Sync w=1 Baseline)</text>
     <rect x="602" y="140" width="380" height="16" rx="4" fill="#1e293b"/>
-    <rect x="602" y="140" width="142" height="16" rx="4" fill="#f59e0b"/>
-    <text x="994" y="153" font-weight="700" fill="#f8fafc">44.5 tok/s</text>
+    <rect x="602" y="140" width="159" height="16" rx="4" fill="#f59e0b"/>
+    <text x="994" y="153" font-weight="700" fill="#f8fafc">57.0 tok/s</text>
 
-    <text x="602" y="182" fill="#cbd5e1">V3.1 Code 1k C1 (Isolated Eval · +24%)</text>
+    <text x="602" y="182" fill="#cbd5e1">Strict JSON T=0.0 / T=0.6 (24/24 Exact · #1364)</text>
     <rect x="602" y="190" width="380" height="16" rx="4" fill="#1e293b"/>
-    <rect x="602" y="190" width="285" height="16" rx="4" fill="#38bdf8"/>
-    <text x="994" y="203" font-weight="700" fill="#f8fafc">89.2 tok/s</text>
+    <rect x="602" y="190" width="296" height="16" rx="4" fill="#38bdf8"/>
+    <text x="994" y="203" font-weight="700" fill="#f8fafc">103.8–114.8 t/s</text>
 
-    <text x="602" y="232" fill="#cbd5e1">V3.1 Strict JSON (#1223 ef994bcf · 20/20 PASS)</text>
+    <text x="602" y="232" fill="#cbd5e1">JSON C=1 (spark-eval-v2 · +19.5% vs v3.1)</text>
     <rect x="602" y="240" width="380" height="16" rx="4" fill="#1e293b"/>
     <rect x="602" y="240" width="380" height="16" rx="4" fill="#10b981"/>
-    <text x="994" y="253" font-weight="700" fill="#34d399">118.7 tok/s</text>
+    <text x="994" y="253" font-weight="700" fill="#34d399">136.0 tok/s</text>
 
     <line x1="602" y1="274" x2="1084" y2="274" stroke="#1e293b"/>
 
-    <text x="602" y="302" fill="#cbd5e1">V3.1 64k Cold Prefill (10.53 s · warm 82.5 ms)</text>
+    <text x="602" y="302" fill="#cbd5e1">32k Cold Prefill (4.54 s · warm 61 ms)</text>
     <rect x="602" y="310" width="380" height="16" rx="4" fill="#1e293b"/>
     <rect x="602" y="310" width="380" height="16" rx="4" fill="#06b6d4"/>
-    <text x="994" y="323" font-weight="700" fill="#f8fafc">5,842 tok/s</text>
+    <text x="994" y="323" font-weight="700" fill="#f8fafc">6,796 tok/s</text>
 
-    <text x="602" y="352" fill="#cbd5e1">V3.1 121k Cold Prefill (20.98 s · warm 15 ms)</text>
+    <text x="602" y="352" fill="#cbd5e1">64k Cold Prefill (9.10 s · warm 62 ms)</text>
     <rect x="602" y="360" width="380" height="16" rx="4" fill="#1e293b"/>
-    <rect x="602" y="360" width="375" height="16" rx="4" fill="#8b5cf6"/>
-    <text x="994" y="373" font-weight="700" fill="#f8fafc">5,770 tok/s</text>
+    <rect x="602" y="360" width="378" height="16" rx="4" fill="#8b5cf6"/>
+    <text x="994" y="373" font-weight="700" fill="#f8fafc">6,765 tok/s</text>
 
-    <text x="602" y="402" fill="#94a3b8" font-size="11">V3.1 Mixed ITL under 2× cold prefills: p50 27.7 ms · p95 99.4 ms (6.9× lower) · 0 Xids</text>
+    <text x="602" y="402" fill="#94a3b8" font-size="11">Count 1k: 143.5 C=1 / 462.6 C=4 · Mixed ITL p50 20.5 ms · 20/20 RoCE PASS · 0 Xids</text>
   </g>
 </svg>

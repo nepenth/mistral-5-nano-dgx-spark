@@ -4,13 +4,13 @@ Complete reproducible instructions to build the **Hyperflare + FlashInfer SM121 
 
 ---
 
-## 1. Upstream Stack & PR Assembly
+## 1. Upstream Stack & PR Assembly (Recipe v3.2)
 
-| Repository | Base | Merged PRs | Local Patches (`patches/`) |
+| Repository | Base | Merged / Stacked PRs | Notes |
 | :--- | :--- | :--- | :--- |
-| `NVIDIA/hyperflare-inference` | `main` (`f8be69c0`, incl. `#1205`) | `#1155`, `#1163`, `#954`, `#1223` | `hyperflare-inference-template-override-and-broadcast-order.patch` (`FLARE_CHAT_TEMPLATE_OVERRIDE` + broadcast-first `GRAMMAR`) |
-| `local-inference-lab/flashinfer` | `#588` | `#591`, `#592`, `#593`, `#594`, `#574` *(incl. `#547` SM121 GEMV wave tuning & pipelined MXFP8/NVFP4 TC-GEMV)* | None (submodules `3rdparty/{cccl,cutlass,spdlog}` initialized & symlinked under `flashinfer/data/`) |
-| `local-inference-lab/hyperflare-recipes` | `#513` | `#517`, `#522`, `#523`, `#524`, `#527` | `hyperflare-recipes-mistral5-multihost-roce.patch` (`vision.py` `Mistral5WeightLoader`, `decoder.py` RoCE vocab gather, optional `grammar_delivery.py` multi-rank toggle) |
+| `NVIDIA/hyperflare-inference` | `e3fd1a291` | `#1364` (multi-rank `grammar_delivery`), `#1264` (`thinking_token_budget`), `#1359`, `#1324`, `#1336`, `#1389`, `#1349`, `#880`, `#1407` (vision mixed-prefill guard) | Binary `/opt/flare/bin/flare-flash-v37` |
+| `local-inference-lab/flashinfer` | `main` (`a6abb9fe`) | `#703`, `#714`, `#740`, `#616`, `#617` | Submodules `{cccl,cutlass,spdlog}` symlinked under `flashinfer/data/` |
+| `local-inference-lab/hyperflare-recipes` | `main` (`99bb1183`) | `#552` (BF12 `lm_head`), `#538` (DCP), `#558` (native think-off), `#632`, `#619`, `#629`, `#630`, `#631`, `#628`, `#543`, `#561` | Local 1-line `return True` in `hyperflare_recipes/components/grammar_delivery.py` to activate merged `#1364` on TP>1 |
 
 Run [`scripts/build-stack.sh`](../scripts/build-stack.sh) on Rank 0, verify `flare_heliopause.roce_abi_version() == 15`, then tar-sync the entire source tree + `.venv` + `/opt/flare/bin/flare-mistral5-eval` to Rank 1 so `source_identity()` is bit-for-bit identical across both hosts.
 
@@ -27,13 +27,12 @@ Download official stock **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** (revision
 Use [`scripts/export-core.sh`](../scripts/export-core.sh):
 
 - **Rank 1 (`<WORKER_HOST>`):** joins rendezvous over dual-rail 200GbE CX7 RoCE (`ignition join --rank 1 --rendezvous 192.168.100.10:29510 ...`).
-- **Rank 0 (head):** runs `ignition export nemochonk-nano --tensor-parallel 2 --prefill-chunk-size 4096 --max-concurrency 8 --draft-head-quantization nvfp4 --include-no-mtp --autotune-effort default ...`.
-- **Important Tuning Findings on 2× GB10 SM121:**
-  - Keep `stream_overlap=true` (default) — disabling it (`--no-stream-overlap`) regressed decode by `+0.8–2.1 ms/round`.
-  - Keep `--draft-head-quantization nvfp4` — lossless under rejection sampling (`233 GB/s`, `0.97 ms/step`).
-  - **Sync vs Async Grammar Cores:**
-    - Leave `components/grammar_delivery.py` at upstream `shard.world_size <= 1` for the **24/7 production sync core** (`mistral5-nano-sync-flare`).
-    - Apply the `grammar_delivery.py` hunk only when building the **async `#1223` core** (`mistral5-nano-flare`) for `+81%` strict JSON throughput (`85.7–87.7 tok/s`), and use `--reuse-weights` against the base core to save ~64 GiB of NVMe space (keep the base core intact while weight blobs are shared).
+- **Rank 0 (head):** runs `ignition export nemochonk-nano --ranks 2 --roce-ring --max-concurrency 32 --prefill-chunk-size 4096 --mtp-draft-tokens 7 --speculative-token-capacity 128 --include-no-mtp --lm-head-quantization bf12 --gdp-quantization mxfp8 --draft-head-quantization mxfp8 --packed-prefill --mixed-prefill --autotune-effort default ...`.
+- **Important Tuning Findings on 2× GB10 SM121 (Recipe v3.2):**
+  - Keep `stream_overlap=true` (default).
+  - Use `--lm-head-quantization bf12 --gdp-quantization mxfp8 --draft-head-quantization mxfp8 --mtp-draft-tokens 7 --speculative-token-capacity 128` for faster decode (`100.5 t/s` Code C=1, `79.2 t/s` Prose C=1, `462.6 t/s` Count C=4).
+  - Enable `grammar_delivery_enabled() -> True` (paired with merged `NVIDIA/hyperflare-inference#1364` and `CUDA_DEVICE_MAX_CONNECTIONS=32`) to jump strict `json_schema` from `57.0 tok/s` to **`103.8–114.8 tok/s`** (`24/24` exact, **`136.0 tok/s`** eval).
+  - Include `NVIDIA/hyperflare-inference#1407` whenever `--mixed-prefill` is enabled with Pixtral Vision (`9/9` solo + concurrent PASS).
 
 ---
 

@@ -11,14 +11,21 @@ This repository documents and packages our **Hyperflare TP2 RoCEv2** serving rec
 ## Core Architecture & Serving Invariants
 
 1. **Unmodified Official Stock Weights + NVFP4 Draft Head:** Never re-quantize target weights; `--draft-head-quantization nvfp4` is mathematically lossless under speculative rejection sampling and cuts MTP draft latency to `0.97 ms/step` (`233 GB/s`).
-2. **V3.1 Stack (`hyperflare-recipes#538` DCP + `#1223` `ef994bcf` + `#556`/`#616`/`#617` + `#558`):**
-   - `hyperflare-recipes#538` (DCP): shards Sparse MQA and MTP KV/DSA index caches across TP2 ranks (128-token logical pages), cutting 4.19M KV VRAM from `25.3 GiB` to **`12.7 GiB/GPU`** (`-50%`).
-   - `hyperflare-inference#1223` (incl. `ef994bcf`): `CUDA_DEVICE_MAX_CONNECTIONS=32` resolves the earlier cold-prefill RoCE `two-shot` timeout (**`20/20`** RoCE stress PASS, **`113.8–118.7 tok/s`** strict JSON).
-   - `hyperflare-recipes#558`: native `[THINK][/THINK]` prefill on `enable_thinking=false` / `reasoning_effort="none"` baked into `chat_template.jinja` (`FLARE_CHAT_TEMPLATE_OVERRIDE` no longer required).
+2. **Recipe v3.2 Stack (`#552` BF12 LM + MXFP8 GDP/Draft + MTP-7 + `#1364` Async Grammar + `#538` DCP + `#1407` Vision Guard + `#632`/`#619`/`#629`/`#630`/`#631`/`#628`):**
+   - `hyperflare-recipes#552` (BF12 `lm_head`) + `--gdp-quantization mxfp8 --draft-head-quantization mxfp8 --mtp-draft-tokens 7 --speculative-token-capacity 128 --packed-prefill --mixed-prefill`.
+   - `hyperflare-inference#1364` (merged, superseding `#1223`) + `grammar_delivery_enabled() -> True` + `CUDA_DEVICE_MAX_CONNECTIONS=32`: **`103.8–114.8 tok/s`** strict JSON (`24/24` exact), **`136.0 tok/s`** eval JSON, **`20/20`** RoCE stress PASS.
+   - `hyperflare-inference#1407`: Vision mixed-prefill guard (**`9/9`** `256×256` RGB PASS with `--mixed-prefill` enabled).
+   - `hyperflare-inference#1264` (merged): `thinking_token_budget` enforcement verified (`rtok=128`, counter `0→1`).
+   - `hyperflare-recipes#538` (DCP) + `#558`: **`4.19M` KV in `13.1 GiB/node`**, native `[THINK][/THINK]` prefill baked in.
 3. **Runtime Storage & Memory Budget:**
    - **In-RAM prefix cache only (`NVIDIA/hyperflare-inference#740`):** Do not enable `--prefix-cache-disk` on GB10 until concurrent NVMe restore Xids are resolved upstream. Always export fresh cores without `--reuse-weights`.
-   - **Memory Budget:** Loaded model footprint is `34.6 GiB/node`. Setting `--memory-limit -14G --kv-cache-limit 4194304` allocates only **`12.7 GiB/node`** under DCP (`4.19M` hot KV tokens = `4×` full 1M contexts), leaving **`49–66 GiB/node`** available even with a co-hosted voice stack.
+   - **Memory Budget:** Loaded model footprint is `34.23 GiB/node`. Setting `--memory-limit -14G --max-concurrency 32 --kv-cache-limit 4194304` allocates **`13.1 GiB/node`** under DCP (`4.19M` hot KV tokens = `4×` full 1M contexts, `580` snapshot slots), leaving **`66–67 GiB/node`** free (`~50–52 GiB/node` w/ legacy co-hosted voice, or headroom for a `~40 GiB` single-Spark voice model).
    - **Startup Ordering (Co-Hosted):** Always start `flare-rank1` (with NO core ref arg) + `flare-cluster` (with `--tensor-parallel 2`) *before* co-hosted GPU services.
+
+## Release Assets (REQUIRED)
+
+- Every promoted recipe release ships paired `.svg` + `2×` `.png` (`rsvg-convert -z 2`) release assets in `assets/`: `tool-eval-bench-v3x.{svg,png}`, `speed-card-v3x.{svg,png}`, `eval-scorecard-v3x.{svg,png}`, and live 1:1 wall-clock `streaming-demo-v3x.{svg,png}`.
+- Label recipe releases distinctly as **`Recipe v3.x`** (not Hyperflare's version), and never include upstream's `unqualified` tag inside this repo or its graphics.
 
 ## Public Repo Hygiene (MANDATORY)
 

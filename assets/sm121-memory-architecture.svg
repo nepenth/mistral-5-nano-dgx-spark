@@ -1,51 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420">
   <rect width="1120" height="420" rx="14" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
-  <text x="34" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="#f8fafc">2× DGX Spark (GB10 SM121) 128 GiB UMA Memory Budget — V3.1 DCP &amp; nsys Profile</text>
+  <text x="34" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="#f8fafc">2× DGX Spark (GB10 SM121) 128 GiB UMA Memory Budget — Recipe v3.2 DCP</text>
   <text x="34" y="62" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#94a3b8">Per-Node Unified Memory Allocation (123 GiB usable Linux RAM / node · 273 GB/s per node = 546 GB/s aggregate)</text>
 
-  <text x="34" y="102" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#34d399">V3.1 CO-HOSTED PRODUCTION PROFILE (DCP + --kv-cache-limit 4194304 · 4× 1M Contexts · LIVE VERIFIED)</text>
+  <text x="34" y="102" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#34d399">RECIPE v3.2 DEDICATED / VOICE-READY (--kv-cache-limit 4194304 · 4× 1M Contexts · C=32)</text>
   <rect x="34" y="114" width="1052" height="44" rx="8" fill="#1e293b"/>
-  <rect x="34"  y="114" width="296" height="44" rx="6" fill="#0ea5e9"/>
-  <rect x="332" y="114" width="109" height="44" rx="4" fill="#8b5cf6"/>
-  <rect x="443" y="114" width="128" height="44" rx="4" fill="#f59e0b"/>
-  <rect x="573" y="114" width="60"  height="44" rx="4" fill="#475569"/>
-  <rect x="635" y="114" width="451" height="44" rx="6" fill="#065f46" stroke="#10b981" stroke-width="1.2"/>
+  <rect x="34"  y="114" width="293" height="44" rx="6" fill="#0ea5e9"/>
+  <rect x="329" y="114" width="112" height="44" rx="4" fill="#8b5cf6"/>
+  <rect x="443" y="114" width="76"  height="44" rx="4" fill="#475569"/>
+  <rect x="521" y="114" width="565" height="44" rx="6" fill="#065f46" stroke="#10b981" stroke-width="1.2"/>
   <g font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle">
-    <text x="182" y="141">Model 34.6 GiB</text>
-    <text x="386" y="141">KV 12.7G</text>
-    <text x="507" y="141">Voice ~15 GiB</text>
-    <text x="603" y="141">OS</text>
-    <text x="860" y="141" fill="#6ee7b7">49–66 GiB AVAILABLE / NODE (-12.6 GiB KV via DCP)</text>
+    <text x="180" y="141">Model 34.2 GiB</text>
+    <text x="385" y="141">KV 13.1G</text>
+    <text x="481" y="141">OS</text>
+    <text x="803" y="141" fill="#6ee7b7">66–67 GiB FREE / NODE (headroom for 40 GiB single-Spark voice)</text>
   </g>
 
-  <text x="34" y="192" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#38bdf8">V3.1 DEDICATED CLUSTER PROFILE (DCP · No --kv-cache-limit · 8.39M Hot KV = 8× 1M Contexts)</text>
+  <text x="34" y="192" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#38bdf8">RECIPE v3.2 + CO-HOSTED VOICE HEADROOM (4.19M Hot KV + ~15–40 GiB Single-Spark Voice)</text>
   <rect x="34" y="204" width="1052" height="44" rx="8" fill="#1e293b"/>
-  <rect x="34"  y="204" width="296" height="44" rx="6" fill="#0ea5e9"/>
-  <rect x="332" y="204" width="217" height="44" rx="4" fill="#6366f1"/>
-  <rect x="551" y="204" width="70"  height="44" rx="4" fill="#475569"/>
-  <rect x="623" y="204" width="463" height="44" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
+  <rect x="34"  y="204" width="293" height="44" rx="6" fill="#0ea5e9"/>
+  <rect x="329" y="204" width="112" height="44" rx="4" fill="#6366f1"/>
+  <rect x="443" y="204" width="128" height="44" rx="4" fill="#f59e0b"/>
+  <rect x="573" y="204" width="76"  height="44" rx="4" fill="#475569"/>
+  <rect x="651" y="204" width="435" height="44" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
   <g font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle">
-    <text x="182" y="231">Model 34.6 GiB</text>
-    <text x="440" y="231">8.39M Hot KV · 25.4 GiB (DCP)</text>
-    <text x="586" y="231">OS</text>
-    <text x="854" y="231" fill="#6ee7b7">~55 GiB FREE / NODE</text>
+    <text x="180" y="231">Model 34.2 GiB</text>
+    <text x="385" y="231">KV 13.1G</text>
+    <text x="507" y="231">Voice ~15 GiB</text>
+    <text x="611" y="231">OS</text>
+    <text x="868" y="231" fill="#6ee7b7">~50–52 GiB AVAILABLE / NODE</text>
   </g>
 
   <rect x="34" y="272" width="516" height="122" rx="12" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
-  <text x="54" y="298" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#fbbf24" letter-spacing="1">NSYS DECODE BANDWIDTH PROFILE (4.46 GB/GPU/PASS)</text>
+  <text x="54" y="298" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#fbbf24" letter-spacing="1">RECIPE v3.2 WEIGHT &amp; QUANT PROFILE</text>
   <g font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#cbd5e1">
-    <text x="54" y="324">• 32× BF16 GDP in_proj (1.81 GB/GPU): 7.66 ms/rd @ 237 GB/s</text>
-    <text x="54" y="346">• BF16 lm_head (0.81 GB/GPU): 3.39 ms/rd @ 237 GB/s</text>
-    <text x="54" y="368">• NVFP4 MTP Draft Head: 0.97 ms/step @ 233 GB/s (86–87% peak)</text>
-    <text x="54" y="386" fill="#34d399">• Dual-rail 200GbE CX7 RoCE: 12.6 µs avg (1.42 ms/rd = 4.4%)</text>
+    <text x="54" y="324">• Target MoE/Dense: Unmodified stock MXFP4 + MXFP8 + BF16 ViT</text>
+    <text x="54" y="346">• LM Head: BF12 (#552 merged) · GDP &amp; Draft Head: MXFP8</text>
+    <text x="54" y="368">• Speculative: Depth-7 MTP (cap 128) + --packed/--mixed-prefill</text>
+    <text x="54" y="386" fill="#34d399">• Dual-rail 200GbE CX7 RoCE: 20/20 stress PASS · 83.6 s boot</text>
   </g>
 
   <rect x="570" y="272" width="516" height="122" rx="12" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
-  <text x="590" y="298" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#38bdf8" letter-spacing="1">V3.1 DCP, PREFIX CACHE &amp; RUNTIME INVARIANTS</text>
+  <text x="590" y="298" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#38bdf8" letter-spacing="1">RUNTIME INVARIANTS &amp; SAFETY</text>
   <g font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#cbd5e1">
-    <text x="590" y="324">• DCP (#538): 4.19M KV in 12.7 GiB/GPU (was 25.3 GiB, -50%)</text>
-    <text x="590" y="346">• 64k warm prefix hit: 82.5 ms in-RAM (disk cache off per #740)</text>
-    <text x="590" y="368">• #1223 (ef994bcf): 20/20 RoCE stress PASS · 113.8–118.7 tok/s</text>
-    <text x="590" y="386" fill="#a78bfa">• Native Think-OFF (#558): rtok == 0 baked in (no override file)</text>
+    <text x="590" y="324">• DCP (#538): 4.19M KV (32,768 pages · 580 snapshots) in 13.1 GiB</text>
+    <text x="590" y="346">• 64k warm prefix hit: 62 ms in-RAM (disk cache off per #740)</text>
+    <text x="590" y="368">• Async multi-rank grammar (#1364 merged): 103.8–136.0 tok/s JSON</text>
+    <text x="590" y="386" fill="#a78bfa">• Thinking budget (#1264) + Vision mixed-prefill (#1407) 9/9 PASS</text>
   </g>
 </svg>

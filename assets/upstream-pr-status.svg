@@ -1,68 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 376" width="1120" height="376">
-  <rect width="1120" height="376" rx="14" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
-  <text x="34" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="#f8fafc">Upstream Contributions &amp; PR Ledger — Mistral 5 Nano V3.1 Stack (2026-12-20)</text>
-  <text x="34" y="62" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#94a3b8">11 Upstream PRs + 1 Tracked Issue across hyperflare-inference, hyperflare-recipes &amp; flashinfer · SM121 / RoCEv2 TP2</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 400" width="1120" height="400">
+  <rect width="1120" height="400" rx="14" fill="#0b1120" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="34" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="800" fill="#f8fafc">Upstream Contributions &amp; PR Ledger — Mistral 5 Nano Recipe v3.2 (2026-12-24)</text>
+  <text x="34" y="62" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#94a3b8">Key PRs across NVIDIA/hyperflare-inference, local-inference-lab/hyperflare-recipes &amp; flashinfer · SM121 / RoCEv2 TP2</text>
 
-  <!-- Segmented Status Progress Bar (12 items: 7 Merged / 4 Ready To Merge / 1 Open Issue) -->
   <rect x="34" y="80" width="1052" height="30" rx="7" fill="#1e293b"/>
-  <rect x="34"  y="80" width="612" height="30" rx="6" fill="#065f46" stroke="#10b981" stroke-width="1.2"/>
-  <rect x="650" y="80" width="346" height="30" rx="5" fill="#0c4a6e" stroke="#0ea5e9" stroke-width="1.2"/>
-  <rect x="1000" y="80" width="86"  height="30" rx="6" fill="#78350f" stroke="#f59e0b" stroke-width="1.2"/>
+  <rect x="34"  y="80" width="580" height="30" rx="6" fill="#065f46" stroke="#10b981" stroke-width="1.2"/>
+  <rect x="618" y="80" width="386" height="30" rx="5" fill="#0c4a6e" stroke="#0ea5e9" stroke-width="1.2"/>
+  <rect x="1008" y="80" width="78" height="30" rx="6" fill="#78350f" stroke="#f59e0b" stroke-width="1.2"/>
   <g font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle">
-    <text x="340" y="100" fill="#6ee7b7">7 MERGED UPSTREAM (64% OF PRs)</text>
-    <text x="823" y="100" fill="#7dd3fc">4 READY TO MERGE (36%)</text>
-    <text x="1043" y="100" fill="#fde68a">1 ISSUE</text>
+    <text x="324" y="100" fill="#6ee7b7">12+ MERGED UPSTREAM</text>
+    <text x="811" y="100" fill="#7dd3fc">9 OPEN IN v3.2 STACK</text>
+    <text x="1047" y="100" fill="#fde68a">1 ISSUE</text>
   </g>
 
-  <!-- Card 1: Merged Upstream (7 PRs) -->
-  <rect x="34" y="128" width="526" height="222" rx="12" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
+  <rect x="34" y="128" width="510" height="246" rx="12" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
   <circle cx="54" cy="149" r="5" fill="#10b981"/>
-  <text x="68" y="153" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#34d399" letter-spacing="0.8">MERGED UPSTREAM (7 PRs)</text>
-  <line x1="50" y1="165" x2="544" y2="165" stroke="#1e293b"/>
+  <text x="68" y="153" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#34d399" letter-spacing="0.8">MERGED UPSTREAM (KEY v3.2 BASE)</text>
+  <line x1="50" y1="165" x2="528" y2="165" stroke="#1e293b"/>
   <g font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#cbd5e1">
-    <text x="50" y="186"><tspan font-weight="700" fill="#e2e8f0">recipes#558</tspan> <tspan fill="#64748b">(12-20)</tspan> — Native think-off [THINK][/THINK] (14/14)</text>
-    <text x="50" y="210"><tspan font-weight="700" fill="#e2e8f0">recipes#538</tspan> <tspan fill="#64748b">(12-20)</tspan> — TP2/TP4 DCP + Vision &amp; MTP (-50% KV, +17% Code)</text>
-    <text x="50" y="234"><tspan font-weight="700" fill="#e2e8f0">recipes#556</tspan> <tspan fill="#64748b">(12-20)</tspan> — Direct selected-attn autotune (&gt;=64 CTAs)</text>
-    <text x="50" y="258"><tspan font-weight="700" fill="#e2e8f0">flashinfer#616</tspan> <tspan fill="#64748b">(12-20)</tspan> — Direct override in launch_sparse_paged_gqa</text>
-    <text x="50" y="282"><tspan font-weight="700" fill="#e2e8f0">flashinfer#617</tspan> <tspan fill="#64748b">(12-19)</tspan> — SM121 wide NVFP4 &amp; BF16 LM-head defaults</text>
-    <text x="50" y="306"><tspan font-weight="700" fill="#e2e8f0">hyperflare#1255</tspan> <tspan fill="#64748b">(12-19)</tspan> — Per-host GPU filter sizing (multi-host)</text>
-    <text x="50" y="330"><tspan font-weight="700" fill="#e2e8f0">recipes#513</tspan> — Initial Mistral 5 Nano recipe (TP2 RoCE &amp; SM121)</text>
+    <text x="50" y="186"><tspan font-weight="700" fill="#e2e8f0">hyperflare#1364</tspan> <tspan fill="#64748b">(12-23)</tspan> — Multi-rank TP grammar_delivery (supersedes #1223)</text>
+    <text x="50" y="209"><tspan font-weight="700" fill="#e2e8f0">hyperflare#1264</tspan> <tspan fill="#64748b">(12-19)</tspan> — thinking_token_budget enforcement (verified)</text>
+    <text x="50" y="232"><tspan font-weight="700" fill="#e2e8f0">recipes#552</tspan> <tspan fill="#64748b">(12-24)</tspan> — Opt-in --lm-head-quantization bf12</text>
+    <text x="50" y="255"><tspan font-weight="700" fill="#e2e8f0">flashinfer#703/#714/#740</tspan> <tspan fill="#64748b">(12-24)</tspan> — Inline CSF, L2 W4A8 &amp; SM121 DSA cap</text>
+    <text x="50" y="278"><tspan font-weight="700" fill="#e2e8f0">recipes#558</tspan> <tspan fill="#64748b">(12-20)</tspan> — Native think-off [THINK][/THINK] template</text>
+    <text x="50" y="301"><tspan font-weight="700" fill="#e2e8f0">recipes#538/#556</tspan> <tspan fill="#64748b">(12-20)</tspan> — TP2 DCP (-50% KV) + direct selected-attn</text>
+    <text x="50" y="324"><tspan font-weight="700" fill="#e2e8f0">flashinfer#616/#617</tspan> — Sparse paged GQA override &amp; SM121 defaults</text>
+    <text x="50" y="347"><tspan font-weight="700" fill="#e2e8f0">hyperflare#1255 / recipes#513</tspan> — Multi-host GPU filter &amp; Nano base</text>
   </g>
 
-  <!-- Card 2: Ready To Merge (4 PRs) -->
-  <rect x="576" y="128" width="316" height="222" rx="12" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
-  <circle cx="596" cy="149" r="5" fill="#0ea5e9"/>
-  <text x="610" y="153" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#38bdf8" letter-spacing="0.8">READY TO MERGE (4 PRs)</text>
-  <line x1="592" y1="165" x2="876" y2="165" stroke="#1e293b"/>
-  <g font-family="DejaVu Sans, Arial, sans-serif">
-    <text x="592" y="186" font-size="11.5" font-weight="700" fill="#e2e8f0">hyperflare#1223 · Async TP/RoCE grammar</text>
-    <text x="592" y="202" font-size="10.5" fill="#94a3b8">MAX_CONNECTIONS=32 · 20/20 PASS · 118.7 tok/s</text>
-
-    <text x="592" y="229" font-size="11.5" font-weight="700" fill="#e2e8f0">hyperflare#1190 · Speech raw text &amp; limits</text>
-    <text x="592" y="245" font-size="10.5" fill="#94a3b8">PromptRawText + audio_input max_body_bytes</text>
-
-    <text x="592" y="272" font-size="11.5" font-weight="700" fill="#e2e8f0">hyperflare#880 · Symmetric thinking flags</text>
-    <text x="592" y="288" font-size="10.5" fill="#94a3b8">thinking / enable_thinking (8/8 + /tokenize)</text>
-
-    <text x="592" y="315" font-size="11.5" font-weight="700" fill="#e2e8f0">hyperflare#1163 · /v1/decisions fast path</text>
-    <text x="592" y="331" font-size="10.5" fill="#94a3b8">Skip pass-1 render &amp; reuse shared prefix</text>
+  <rect x="560" y="128" width="336" height="246" rx="12" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
+  <circle cx="580" cy="149" r="5" fill="#0ea5e9"/>
+  <text x="594" y="153" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#38bdf8" letter-spacing="0.8">OPEN PRs IN v3.2 STACK</text>
+  <line x1="576" y1="165" x2="880" y2="165" stroke="#1e293b"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif" font-size="10.8" fill="#cbd5e1">
+    <text x="576" y="186"><tspan font-weight="700" fill="#e2e8f0">hyperflare#1407</tspan> — Exclude vision from mixed prefill</text>
+    <text x="576" y="209"><tspan font-weight="700" fill="#e2e8f0">hyperflare#880</tspan> — Symmetric thinking shorthands</text>
+    <text x="576" y="232"><tspan font-weight="700" fill="#e2e8f0">recipes#632</tspan> — Coalesced shared+routed MoE AR</text>
+    <text x="576" y="255"><tspan font-weight="700" fill="#e2e8f0">recipes#619</tspan> — Column-sharded tok_embeddings</text>
+    <text x="576" y="278"><tspan font-weight="700" fill="#e2e8f0">recipes#629</tspan> — Rank-local DCP top-k merge</text>
+    <text x="576" y="301"><tspan font-weight="700" fill="#e2e8f0">recipes#630/#631</tspan> — Conv rollback + Blackwell PDL</text>
+    <text x="576" y="324"><tspan font-weight="700" fill="#e2e8f0">recipes#628</tspan> — CoreStorage VRAM leak fix</text>
+    <text x="576" y="347"><tspan font-weight="700" fill="#e2e8f0">recipes#543/#561</tspan> — MTP [K;V] slice &amp; request_ids</text>
   </g>
 
-  <!-- Card 3: Open / Tracked Issue (1 Issue) -->
-  <rect x="908" y="128" width="178" height="222" rx="12" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
-  <circle cx="928" cy="149" r="5" fill="#f59e0b"/>
-  <text x="942" y="153" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#fbbf24" letter-spacing="0.8">TRACKED (1)</text>
-  <line x1="924" y1="165" x2="1070" y2="165" stroke="#1e293b"/>
+  <rect x="912" y="128" width="174" height="246" rx="12" fill="#111c33" stroke="#1e293b" stroke-width="1.2"/>
+  <circle cx="932" cy="149" r="5" fill="#f59e0b"/>
+  <text x="946" y="153" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#fbbf24" letter-spacing="0.8">TRACKED (1)</text>
+  <line x1="928" y1="165" x2="1070" y2="165" stroke="#1e293b"/>
   <g font-family="DejaVu Sans, Arial, sans-serif">
-    <text x="924" y="187" font-size="11.5" font-weight="700" fill="#fde68a">hyperflare#740</text>
-    <text x="924" y="206" font-size="10.5" fill="#cbd5e1">NVMe disk prefix cache</text>
-    <text x="924" y="222" font-size="10.5" fill="#cbd5e1">Xid 13/32/69 over RoCE</text>
-
-    <line x1="924" y1="242" x2="1070" y2="242" stroke="#1e293b"/>
-
-    <text x="924" y="264" font-size="11" font-weight="700" fill="#34d399">V3.1 Mitigation</text>
-    <text x="924" y="284" font-size="10.5" fill="#cbd5e1">• In-RAM 4.19M DCP KV</text>
-    <text x="924" y="304" font-size="10.5" fill="#cbd5e1">• 82.5 ms 64k warm hit</text>
-    <text x="924" y="324" font-size="10.5" font-weight="700" fill="#6ee7b7">• 0 GPU Xids verified</text>
+    <text x="928" y="188" font-size="11.5" font-weight="700" fill="#fde68a">hyperflare#740</text>
+    <text x="928" y="207" font-size="10.5" fill="#cbd5e1">NVMe disk prefix cache</text>
+    <text x="928" y="223" font-size="10.5" fill="#cbd5e1">Xid 13/32/69 over RoCE</text>
+    <line x1="928" y1="244" x2="1070" y2="244" stroke="#1e293b"/>
+    <text x="928" y="268" font-size="11" font-weight="700" fill="#34d399">v3.2 Mitigation</text>
+    <text x="928" y="288" font-size="10.5" fill="#cbd5e1">• In-RAM 4.19M DCP KV</text>
+    <text x="928" y="308" font-size="10.5" fill="#cbd5e1">• 62 ms 64k warm hit</text>
+    <text x="928" y="328" font-size="10.5" font-weight="700" fill="#6ee7b7">• 0 GPU Xids verified</text>
   </g>
 </svg>

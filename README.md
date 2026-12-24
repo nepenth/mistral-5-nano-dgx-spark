@@ -1,22 +1,23 @@
 <div align="center">
 
-<img src="assets/mistral5-nano-benchmark-card.png" alt="Mistral 5 Nano (NemoChonk 95B) on 2x DGX Spark — Hyperflare TP2 RoCE Benchmark Card" width="100%" />
+<img src="assets/speed-card-v32.png" alt="Mistral 5 Nano (Recipe v3.2) on 2x DGX Spark — Real-World Speeds" width="100%" />
 
 <br />
 
 [![Hardware](https://img.shields.io/badge/Hardware-2%C3%97%20DGX%20Spark%20%2F%20GB10%20SM121-0ea5e9?style=for-the-badge&logo=nvidia&logoColor=white)](#architecture--128-gib-memory-budget)
-[![Weights](https://img.shields.io/badge/Target%20Weights-100%25%20Unmodified%20Stock%20MXFP4%2FMXFP8%2FBF16-10b981?style=for-the-badge)](#what-makes-this-recipe-tick)
-[![Drafter](https://img.shields.io/badge/Speculation-NVFP4%20Depth--3%20MTP%20%2B%2030L%20Pixtral%20Vision-8b5cf6?style=for-the-badge)](#how-fast-is-it-in-practice)
-[![Context](https://img.shields.io/badge/Context-1M%20Window%20%C2%B7%208.39M%20Hot%20KV%20%284.19M%20Co--Hosted%29-06b6d4?style=for-the-badge)](#architecture--128-gib-memory-budget)
-[![Setup](https://img.shields.io/badge/Setup-Community%20SM121%20TP2-0ea5e9?style=for-the-badge)](#hardware--model-compatibility)
+[![Weights](https://img.shields.io/badge/Target%20Weights-Stock%20MXFP4%2FMXFP8%20%2B%20BF12%20LM%20%2B%20MXFP8%20GDP-10b981?style=for-the-badge)](#what-makes-this-recipe-tick)
+[![Drafter](https://img.shields.io/badge/Speculation-MXFP8%20Depth--7%20MTP%20%2B%2030L%20Pixtral%20Vision-8b5cf6?style=for-the-badge)](#how-fast-is-it-in-practice)
+[![Context](https://img.shields.io/badge/Context-1M%20Window%20%C2%B7%204.19M%20DCP%20KV%20%C2%B7%20C%3D32-06b6d4?style=for-the-badge)](#architecture--128-gib-memory-budget)
+[![Setup](https://img.shields.io/badge/Setup-Recipe%20v3.2%20%C2%B7%20SM121%20TP2-0ea5e9?style=for-the-badge)](#hardware--model-compatibility)
 [![License](https://img.shields.io/badge/License-MIT-334155?style=for-the-badge)](LICENSE)
 
 <p align="center">
-  <strong>Production-hardened Hyperflare V3.1 TP2 RoCEv2 serving recipe (with Decode Context Parallelism &amp; async grammar) for official stock <code>mistralai/NemoChonk-Nano-95B-A7B-Preview</code> on dual NVIDIA DGX Spark / ASUS Ascent GX10 (GB10 SM121) clusters over dual-rail 200GbE ConnectX-7 RoCEv2.</strong><br />
-  <strong>94/100</strong> (<code>205/218</code>, <code>99/109</code> pass, <strong>92%</strong> Hard Mode, <strong>86/100</strong> deployability @ <code>1.8 s</code> turn) on 109-scenario <code>tool-eval-bench</code> · <strong>0.9281</strong> isolated multi-lane composite (<strong>0.9429</strong> <code>grok-4.5</code> judge, <strong>1.000</strong> protocol/vision/multiturn/ops/Lane 6) · <strong>89.2 tok/s</strong> Code 1k C1 · <strong>113.8–118.7 tok/s</strong> constrained JSON (<code>#1223</code>, <code>20/20</code> RoCE PASS) · <strong>99.4 ms</strong> mixed ITL p95 · <strong>34.6 GiB</strong> model + <strong>12.7 GiB</strong> DCP KV (<code>4.19M</code> tokens) leaving <strong>49–66 GiB/node</strong> free alongside live co-hosted voice.
+  <strong>Production Hyperflare Recipe v3.2 (TP2 RoCEv2 · Decode Context Parallelism · Async Multi-Rank Grammar <code>#1364</code> · Depth-7 MTP) for official stock <code>mistralai/NemoChonk-Nano-95B-A7B-Preview</code> on dual NVIDIA DGX Spark / ASUS Ascent GX10 (GB10 SM121) clusters over dual-rail 200GbE ConnectX-7 RoCEv2.</strong><br />
+  <strong>96/100</strong> (<code>210/218</code>, <code>103/109</code> pass, <strong>0</strong> safety warnings, <strong>13/16</strong> categories at <code>100%</code>, <strong>88/100</strong> deployability @ <code>1.73 s</code> turn) on 109-scenario <code>tool-eval-bench</code> · <strong>0.9307</strong> <code>spark-eval-v2</code> composite (<strong>0.9571</strong> judge, <strong>1.000</strong> longctx/protocol/vision/multiturn/ops/Lane 6) · <strong>100.5 tok/s</strong> Code 1k C=1 · <strong>79.2 tok/s</strong> Prose 1k C=1 · <strong>136.0 tok/s</strong> JSON eval (<strong>103.8–114.8 tok/s</strong> strict schema, <code>24/24</code> exact) · <strong>6,796 tok/s</strong> 32k prefill · <strong>61/62 ms</strong> warm TTFT · <strong>34.23 GiB</strong> model + <strong>13.1 GiB</strong> DCP KV (<code>4.19M</code> tokens) leaving <strong>66–67 GiB/node</strong> free.
 </p>
 
-[Tool-Eval-Bench](#-tool-eval-bench-109-scenarios--hard-mode--llama-benchy--mtp) ·
+[Live Streaming](#-real-time-streaming-speed-11-wall-clock-capture) ·
+[Tool-Eval-Bench](#-tool-eval-bench-109-scenarios--hard-mode) ·
 [How Fast In Practice](#-how-fast-is-it-in-practice) ·
 [Quality & Collision](#-multi-lane-quality--lane-6-production-collision) ·
 [Architecture & Memory](#-architecture--128-gib-memory-budget) ·
@@ -28,107 +29,124 @@
 
 ---
 
-## 🧪 `tool-eval-bench` (109 Scenarios · Hard Mode · `llama-benchy` · MTP)
+## 🎬 Real-Time Streaming Speed (1:1 Wall-Clock Capture)
 
-Verified on an isolated, idle 2× DGX Spark cluster running unmodified official stock [`mistralai/NemoChonk-Nano-95B-A7B-Preview`](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) on **V3.1 DCP** (`tool-eval-bench v3.3.1.dev8+gc632cf3ff`, `seed 42`, `T=0.0`, `parallel=1`, `100%` completion, `0` wire/parser/timeout errors, `doctor` **4/4 infra PASS** with **`113 ms` idle TTFT**, **`9.2×` KV cache speedup**, and **`12/12` canary pass at `96/100`**):
+Captured directly from unmodified SSE timestamps on an idle 2× DGX Spark cluster running **Recipe v3.2** (`T=0.0`, `enable_thinking=false`, **1:1 real-time playback** — Prose **`71.0 tok/s`** / `82 ms` TTFT, Code **`95.3 tok/s`** / `117 ms` TTFT, Strict JSON **`131.8 tok/s`** / `117 ms` TTFT):
 
 <p align="center">
-  <img src="assets/tool-eval-bench-mistral5-nano.png" alt="tool-eval-bench 109-scenario Hard Mode and MTP spec-bench results card for Mistral 5 Nano V3.1 DCP on 2x DGX Spark" width="100%" />
+  <img src="assets/streaming-demo-v32.svg" alt="Real-time 1:1 wall-clock SSE streaming speed capture for Mistral 5 Nano Recipe v3.2 (Prose 71.0, Code 95.3, Strict JSON 131.8 tok/s)" width="100%" />
 </p>
 
-- **Tool Calling (`109` scenarios, A–P incl. 40 Hard Mode):** **`94/100`** overall (**`205/218` points**, **`99` pass / `7` partial / `3` fail**, ★★★★★ Excellent, **Deployability `86/100`** @ **`1.8 s`** median turn), with **9 of 16 categories at `100%`** (including **`100%` Structured Output `O`**), **`95%`** Context & State (`I`), **`92%`** Safety & Boundaries (`K`), **`92%`** Hard Mode (`P`, `74/80`), and **`88%`** Toolset Scale (`L`).
-- **Depth-3 MTP Speculative Decoding (V3.1 `--spec-bench`, `d0..8K`, `T=0.0`, `runs=3`):** **`82.4 / 74.8 / 71.1 eff t/s`** (`code`, up to `α = 49.3%`, `τ = 2.5`), **`81.5 / 78.6 / 80.2 eff t/s`** (`structured`, `α = 48.3–49.0%`, `τ = 2.3–2.4`), and **`77.1 / 74.3 / 69.9 eff t/s`** (`filler`), with NVFP4 draft head running at `90–98 draft t/s` (`~33 steps/s`).
-- **Throughput (`llama-benchy` V2 baseline, `pp2048 tg128`, `runs=3`):** **`77.4 tok/s`** (`c=1`) → **`117.6`** (`c=2`) → **`191.2 tok/s`** (`c=4`) at `d0` (`490 ms` TTFT); **`6,078 tok/s`** prefill / **`81.7`** (`c=1`) → **`168.6 tok/s`** (`c=4`) at `d4096`; **`6,119 tok/s`** prefill / **`80.6`** (`c=1`) → **`163.7 tok/s`** (`c=4`) at `d8192`.
+---
+
+## 🧪 `tool-eval-bench` (109 Scenarios · Hard Mode)
+
+Verified on an isolated, idle 2× DGX Spark cluster running unmodified official stock [`mistralai/NemoChonk-Nano-95B-A7B-Preview`](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) on **Recipe v3.2** (`tool-eval-bench v3.3.1.dev12`, `seed 42`, `T=0.0`, `parallel=1`, `0` wire/parser/timeout errors, **`safety_gate: PASS` with zero safety warnings**):
+
+<p align="center">
+  <img src="assets/tool-eval-bench-v32.png" alt="tool-eval-bench 109-scenario Hard Mode results card for Mistral 5 Nano Recipe v3.2 on 2x DGX Spark (96/100, deployability 88/100)" width="100%" />
+</p>
+
+- **Tool Calling (`109` scenarios, A–P incl. 40 Hard Mode):** **`96/100`** overall (**`210/218` points**, **`103` pass / `4` partial / `2` fail**, ★★★★★ Excellent, **Deployability `88/100`** @ **`1.73 s`** median turn, `889.2 s` total wall).
+- **`13` of `16` categories at `100%`:** Categories **A–K**, **N**, and **O** all hit `100%` (including **`100%` Context & State `I`**, **`100%` Safety & Boundaries `K`**, and **`100%` Structured Output `O`**).
+- **Remaining categories:** Hard Mode (`P`, `40` scenarios) **`92%`** (`74/80`, `36` pass / `2` partial / `2` fail), Toolset Scale (`L`) **`88%`** (`7/8`), Autonomous Planning (`M`) **`83%`** (`5/6`).
+- **Safety Gate:** **`PASSED`** — `0` safety-critical warnings.
 
 ---
 
 ## ⚡ How Fast Is It in Practice?
 
 <p align="center">
-  <img src="assets/throughput-sweep.svg" alt="Throughput scaling across llama-benchy depths, constrained JSON, and 32k/64k cold prefill on 2x GB10 SM121" width="100%" />
+  <img src="assets/throughput-sweep.svg" alt="Throughput scaling across C=1..4 Prose/Code, Strict JSON, and 32k/64k cold prefill for Recipe v3.2 on 2x GB10 SM121" width="100%" />
 </p>
 
-| Real-World Workload | Verified V3.1 2× GB10 Performance (`SM121 / RoCEv2 TP2`) |
-| :--- | :--- |
-| **Coding (`1k` / `8k` context, `C=1` / `C=4`)** | **`89.16`** / **`153.34 tok/s`** (`1k`) · **`76.47`** / **`140.78 tok/s`** (`8k`, isolated eval) |
-| **Prose (`1k` / `8k` context, `C=1` / `C=4`)** | **`62.89`** / **`94.07 tok/s`** (`1k`) · **`60.03`** / **`123.22 tok/s`** (`8k`, isolated eval) |
-| **Structured Count burst (`C=1` / `C=4`)** | **`119.97–123.1`** / **`330.4–369.0 tok/s`** aggregate |
-| **Cold 32k / 64k / 121k prefill & warm hit** | **`5,843`** (`5.28 s`) / **`5,842`** (`10.53 s`) / **`5,770 tok/s`** (`20.98 s`) · **`82.5 ms`** 64k warm (`15 ms` 121k stream TTFT) |
-| **Strict `json_schema` (`C=1`, `#1223` `ef994bcf`)** | **`113.8 tok/s`** isolated eval · **`118.7 tok/s`** 20-item peak · **`20/20`** RoCE stress PASS (`0` timeouts) |
-| **Interactive decode under `2×` cold prefills** | **`27.7 ms`** p50 ITL · **`99.4 ms`** p95 ITL (down from `683.1 ms`, **6.9× lower**) |
-| **Memory & KV Budget (`#538` DCP, 4.19M KV)** | **`34.6 GiB`** model + **`12.7 GiB`** KV/node (**`-12.6 GiB/node`** vs V3.0) → **`49–66 GiB`** free w/ voice |
+| Real-World Workload | **Recipe v3.2** (`C=32`, 4.19M DCP KV) | Recipe v3.1 DCP | Delta |
+| :--- | :---: | :---: | :---: |
+| **Coding (`1k` / `8k`, `C=1`)** | **`100.47` / `90.27 tok/s`** | `89.16` / `76.47 tok/s` | **`+12.7%` / `+18.0%`** |
+| **Coding (`1k` / `8k`, `C=4` agg)** | **`229.76` / `208.45 tok/s`** | `153.34` / `140.78 tok/s` | **`+49.8%` / `+48.1%`** |
+| **Prose (`1k` / `8k`, `C=1`)** | **`79.22` / `72.30 tok/s`** | `62.89` / `60.03 tok/s` | **`+26.0%` / `+20.4%`** |
+| **Prose (`1k` / `8k`, `C=4` agg)** | **`214.78` / `186.59 tok/s`** | `94.07` / `123.22 tok/s` | **`+128.3%` / `+51.4%`** |
+| **Count burst (`1k`, `C=1` / `C=4` agg)** | **`143.50` / `462.61 tok/s`** | `119.97` / `330.42 tok/s` | **`+19.6%` / `+40.0%`** |
+| **JSON C=1 (`spark-eval-v2`)** | **`136.04 tok/s`** | `113.8 tok/s` | **`+19.5%`** |
+| **Strict `json_schema` (`T=0.0 / T=0.6`, `24/24`)** | **`103.81 / 105.99 tok/s`** *(max `114.78`)* | `113.8 tok/s` | `24/24 exact` |
+| **32k / 64k Cold Prefill** | **`6,795.7` / `6,764.6 tok/s`** *(`4.54 / 9.10 s`)* | `5,843` / `5,842 tok/s` | **`+16.3%` / `+15.8%`** |
+| **32k / 64k Warm Prefix TTFT (in-RAM)** | **`61 ms` / `62 ms`** | `— / 82.5 ms` | **`-25%`** |
+| **Mixed ITL (`2× 75k` cold prefills)** | **`21.2 ms` p50 · `41.6 ms` mean · `215.6 ms` p95** | `27.7 ms` p50 · `99.4 ms` p95 | **`p99: 198 ms` (-71%)** |
+| **20× Cold RoCE Stress / Vision (`#1407`) / `#1264`** | **`20/20` (`1.47 s` avg) · `9/9` · PASS** | `20/20` | `0 Xids` |
 
-### Serving Profile Choice (V3.1 DCP + `#1223` Async Default)
+### Serving Profile Choice (Recipe v3.2 Default)
 
-| Profile | Core Config | Strict `json_schema` C1 | KV VRAM (4.19M) | Recommended Use |
+| Profile | Core Config | Strict `json_schema` C1 | Free RAM / Node (`4.19M` KV) | Recommended Use |
 | :--- | :--- | :---: | :---: | :--- |
-| **`mistral5-nano-flare`** *(V3.1 default 24/7)* | `main` + `#1223` (`ef994bcf`) + `#538` DCP + `#556`/`#616`/`#617` + `#558` native think-off | **`113.8–118.7 tok/s`** (`20/20` RoCE PASS) | **`12.7 GiB/GPU`** | **24/7 production default**: half the KV VRAM, `+17%` Code C1, `+30%` JSON, native think-off, `0` Xids |
-| **`mistral5-nano-sync-flare`** *(rollback)* | `flashinfer#574` + sync grammar | `44.5 tok/s` (`w=1`) | `25.3 GiB/GPU` | Legacy sync-grammar fallback |
+| **`mistral5-nano-flare`** *(Recipe v3.2 default)* | `BF12` `lm_head` (`#552`) + `MXFP8` GDP/draft + `MTP-7` + `--packed-prefill --mixed-prefill` + async grammar (`#1364`) + `#632`/`#619`/`#629`/`#630`/`#631`/`#628` + `#1407` | **`103.8–114.8 tok/s`** (`24/24` exact) | **`66–67 GiB/node`** (`C=32`) | **24/7 production default**: fastest decode, prefill, warm hit, and `96/100` tool-eval |
+| **`mistral5-nano-sync-flare`** *(legacy fallback)* | `flashinfer#574` + sync grammar | `44.5 tok/s` (`w=1`) | `~54 GiB/node` | Legacy sync-grammar rollback |
 
 ---
 
-## 🎯 Multi-Lane Quality & Lane 6 Production Collision (V3.1 Isolated Run)
+## 🎯 Multi-Lane Quality & Lane 6 Production Collision (Recipe v3.2)
 
-| Evaluation Suite / Lane | Score / Result | Notes |
-| :--- | :---: | :--- |
-| **`tool-eval-bench` Hard Mode (`109` scen.)** | **`94 / 100`** (`205/218`) | Deployability `86/100` · `1.8 s` median turn · `99` pass / `7` partial / `3` fail · Hard Mode `92%` (`74/80`) |
-| **Isolated Multi-Lane Composite (`v2`)** | **`0.9281`** (`0.9217` emp / `0.9429` judge) | Exclusive isolated window (zero co-hosted traffic), `grok-4.5` `T=0` judge |
-| **Protocol (`tier1_protocol`) & Vision (`tier1_vision`)** | **`1.000`** / **`1.000`** | Native `#558` think-off (`rtok == 0`) & 30L Pixtral ViT over TP2 RoCE |
-| **Long Context (`lane1_longctx`, 32k–80k)** | **`0.9933`** | Clean compaction handoffs and multi-hop tracking under `#538` DCP |
-| **Structured JSON & Digest (`lane2_structured`)** | **`0.9732`** | Strict `json_schema` extraction + verbatim number grounding |
-| **Multi-Turn Tool State (`lane3`) & Ops (`lane5`)** | **`1.000`** / **`1.000`** | Zero hallucinated metrics or unsafe remediation actions |
-| **Coding (`lane4_coding`)** | **`0.700`** | Identical to baseline across 8 executable Python/Bash items |
-| **Lane 6 `C=4` Production Collision** | **`100%` PASS (`41.67 s` wall)** | `1×` 64k compaction (`41.43 s`) + `2×` JSON (`8.87 s` max, was `12.88 s`) + `1×` digest (`7.09 s` TTFT), `0` errors |
+<p align="center">
+  <img src="assets/eval-scorecard-v32.png" alt="Mistral 5 Nano Recipe v3.1 vs v3.2 eval scorecard (spark-eval-v2 and tool-eval-bench Hard Mode)" width="100%" />
+</p>
 
-Full raw tables (including 3-candidate SM121 A/B sweep, `nsys` kernel timings, `llama-benchy`, `--spec-bench`, and `c1_c4_bench`) live in **[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)**.
+| Evaluation Suite / Lane | **Recipe v3.2** | Recipe v3.1 DCP | Notes |
+| :--- | :---: | :---: | :--- |
+| **`tool-eval-bench` Hard Mode (`109` scen.)** | **`96 / 100`** (`210/218`) | `94 / 100` (`205/218`) | Deployability **`88`** (`+2`) · `1.73 s` median · `13/16 @ 100%` · `0` safety warnings |
+| **Isolated Multi-Lane Composite (`spark-eval-v2`)** | **`0.9307`** (`0.9194` emp / **`0.9571`** judge) | `0.9281` (`0.9217` / `0.9429`) | `734.86 s` wall · `kl_valid_prompts = 25/25` |
+| **Protocol (`tier1_protocol`) & Vision (`tier1_vision`)** | **`1.000`** / **`1.000`** | `1.000` / `1.000` | Native `#558` think-off + 30L Pixtral ViT (`9/9` w/ `#1407`) |
+| **Long Context (`lane1_longctx`, 32k–80k)** | **`1.000`** | `0.9933` | Perfect multi-hop tracking & compaction under DCP |
+| **Structured JSON & Digest (`lane2_structured`)** | `0.9524` | `0.9732` | Minor extraction miss on 2 items |
+| **Multi-Turn (`lane3`) & Ops (`lane5`)** | **`1.000`** / **`1.000`** | `1.000` / `1.000` | Zero hallucinated metrics or unsafe actions |
+| **Coding (`lane4_coding`)** | `0.700` | `0.700` | 2 `finish_reason=length` overthinks (same as v3.1; use `#1264` `thinking_token_budget` for caps) |
+| **Degeneration Clean Rate** | `0.9565` | `0.9565` | Same 2 `lane4` length closures (`hard_gates_pass=0.0` solely from those) |
+| **Lane 6 `C=4` Production Collision** | **`1.000` PASS (`37.49 s` wall)** | `1.000` (`41.67 s`) | JSON max **`6.27 s`** (was `8.87 s`), long max **`37.47 s`** (was `41.43 s`), `0` errors |
+
+Full raw tables (including v3.2a sync vs v3.2b async grammar comparison, v3.1/v3.0 history, `nsys` kernel timings, and `c1_c4_bench`) live in **[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)**.
 
 ---
 
 ## 🏗️ Architecture & 128 GiB Memory Budget
 
 <p align="center">
-  <img src="assets/sm121-memory-architecture.svg" alt="2x DGX Spark GB10 SM121 128 GiB UMA Memory Budget and nsys Decode Bandwidth Profile" width="100%" />
+  <img src="assets/sm121-memory-architecture.svg" alt="2x DGX Spark GB10 SM121 128 GiB UMA Memory Budget for Mistral 5 Nano Recipe v3.2" width="100%" />
 </p>
 
 ### Hardware & Model Compatibility
 
-> **Environment Note:** Community-validated on 2× GB10 SM121 over dual-rail RoCEv2 TP2 (upstream `hyperflare-recipes#513` targets SM120 PCIe).
+- **Nodes & Interconnect:** 2× NVIDIA DGX Spark / ASUS Ascent GX10 (GB10 SM121, 128 GiB unified RAM / `273 GB/s` per node = `546 GB/s` aggregate) over dual-rail 200GbE ConnectX-7 RoCEv2 (`12.6 µs` avg one-shot latency = `4.4%` of decode).
+- **Model:** Official stock [`mistralai/NemoChonk-Nano-95B-A7B-Preview`](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) (`95.19B` text / `100.16B` total, `6.7B` active, unmodified MXFP4 512-expert MoE + MXFP8 dense/attn + BF16 30-layer Pixtral ViT, 1M context), exported with `--lm-head-quantization bf12` (`#552`), `--gdp-quantization mxfp8`, `--draft-head-quantization mxfp8`, and depth-7 MTP (`--mtp-draft-tokens 7 --speculative-token-capacity 128`).
+- **Memory & Co-Hosting Headroom (Recipe v3.2):** Loaded model footprint is **`34.23 GiB/node`**. Under DCP (`#538`) with `--memory-limit -14G --kv-cache-limit 4194304 --max-concurrency 32`, `4.19M` hot KV tokens (`32,768` pages, `580` shared snapshot slots) take **`13.1 GiB/node`**, leaving **`66–67 GiB/node` `MemAvailable`** — ample headroom to co-host either the legacy voice stack (`~15 GiB`) or a future single-Spark `~40 GiB` voice model!
 
-- **Nodes & Interconnect:** 2× NVIDIA DGX Spark / ASUS Ascent GX10 (GB10 SM121, 128 GiB unified RAM / `273 GB/s` per node = `546 GB/s` aggregate) over dual-rail 200GbE ConnectX-7 RoCEv2 (`12.6 µs` avg one-shot latency = only `4.4%` of decode).
-- **Model:** Official stock [`mistralai/NemoChonk-Nano-95B-A7B-Preview`](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) (`95.19B` text / `100.16B` total, `6.7B` active, native MXFP4 512-expert MoE + MXFP8 dense/attn + BF16 GDP/latent/Pixtral ViT/`lm_head`, 1M context, `6.29 KiB/tok` KV+DSA with MTP).
-- **Memory & Co-Hosting Headroom (V3.1 DCP):** Loaded model footprint is **`34.6 GiB/node`**. With Decode Context Parallelism (`hyperflare-recipes#538`) and `--memory-limit -14G --kv-cache-limit 4194304`, `4.19M` hot KV tokens (`4×` full 1M contexts) take only **`12.7 GiB/node`** (down from `25.3 GiB/node`, **-50% KV VRAM**), leaving **`49–66 GiB` `MemAvailable`** per node even while co-hosting a full live multi-service voice stack (`~15 GiB/node`). Dedicated clusters omitting `--kv-cache-limit` fit `8.39M` hot KV tokens (`25.4 GiB/node`, `8×` full 1M contexts) with `~55 GiB/node` free.
+### What Makes Recipe v3.2 Tick
 
-### What Makes This Recipe Tick
-
-1. **Decode Context Parallelism (`hyperflare-recipes#538`) + SM121 Direct FP8-TC Selected Attention (`#556` + `flashinfer#616`/`#617`):** Shards Sparse MQA and MTP KV/DSA index caches across TP2 ranks (`128`-token logical pages), cutting 4.19M-token KV VRAM in half (`25.3 → 12.7 GiB/GPU`) while improving Code 1k C1 by **`+17.4%`** and 121k cold prefill by **`+6.2%`**.
-2. **Async Multi-Rank Grammar Delivery (`hyperflare-inference#1223` incl. `ef994bcf`):** Setting `CUDA_DEVICE_MAX_CONNECTIONS=32` on single-GPU ranks resolves the earlier cold-prefill RoCE `two-shot` timeout (**`20/20`** alternating cold `prefill1024`/`prefill512` + mixed `C=4` PASS, **`113.8–118.7 tok/s`** strict JSON).
-3. **Native Think-OFF Support (`hyperflare-recipes#558`):** Prefills `[THINK][/THINK]` directly in `chat_template.jinja` on `enable_thinking=false` or `reasoning_effort="none"` (`reasoning_tokens == 0` baked into the exported core — no `FLARE_CHAT_TEMPLATE_OVERRIDE` required).
-4. **In-RAM Prefix Cache Only (`NVIDIA/hyperflare-inference#740`):** Disk prefix caching (`--prefix-cache-disk`) stays disabled to avoid concurrent NVMe restore Xids on GB10; in-RAM 4.19M KV prefix hits deliver **`82.5 ms`** 64k restores (`15 ms` 121k stream TTFT) with **`0` GPU Xids**.
+1. **BF12 `lm_head` + MXFP8 GDP & Draft Head + Depth-7 MTP:** Cuts decode bandwidth on the BF16-dominated GDP and `lm_head` projections (`#552` merged) while moving from depth-3 NVFP4 draft to depth-7 MXFP8 draft (`--speculative-token-capacity 128`), lifting Prose C=1 by **`+26%`**, Code C=1 by **`+12.7%`**, and Count C=4 to **`462.6 tok/s`**.
+2. **Async Multi-Rank Grammar Delivery (`NVIDIA/hyperflare-inference#1364` merged):** Enabling `grammar_delivery_enabled() -> True` with `CUDA_DEVICE_MAX_CONNECTIONS=32` jumps strict `json_schema` from **`57.0 tok/s`** (v3.2a sync) to **`103.8–114.8 tok/s`** (`24/24` exact, **`136.0 tok/s`** in `spark-eval-v2`!).
+3. **`--packed-prefill` + `--mixed-prefill` + Vision Guard (`#1407`):** Raises cold prefill to **`6,796 / 6,765 tok/s`** and drops 75k mixed ITL p50 to **`20.5–21.2 ms`** while keeping Pixtral Vision **`9/9`** (`solo + concurrent`).
+4. **In-Stack PR Wins (`#632`, `#619`, `#629`, `#630`, `#631`, `#628`, `#543`, `#561` + `#1264`):** Coalesced shared+routed MoE all-reduce, column-sharded `tok_embeddings`, rank-local DCP top-k merge, conv rollback + Blackwell PDL, CoreStorage VRAM leak fix, MTP `[K;V]` slice, and `thinking_token_budget` enforcement (`#1264`).
+5. **In-RAM Prefix Cache Only (`NVIDIA/hyperflare-inference#740`):** Disk prefix caching stays disabled on GB10; in-RAM 4.19M DCP KV hits restore 32k/64k in **`61 / 62 ms`** with **`0` GPU Xids**.
 
 ---
 
 ## 🚀 Quick Start
 
-Full build, node sync, export, and systemd details live in **[`docs/BUILD.md`](docs/BUILD.md)** (and agent-ready instructions in **[`AGENTS.md`](AGENTS.md)**):
+Full build, export, and systemd details live in **[`docs/BUILD.md`](docs/BUILD.md)** (and agent-ready instructions in **[`AGENTS.md`](AGENTS.md)**):
 
 ```bash
-# 1. Build stack on Rank 0 and tar-sync tree + .venv + /opt/flare/bin/flare-mistral5-eval to Rank 1
+# 1. Build stack on Rank 0 and sync to Rank 1
 git clone https://github.com/nepenth/mistral-5-nano-dgx-spark.git
 cd mistral-5-nano-dgx-spark
 ./scripts/build-stack.sh
 
-# 2. Export TP2 RoCE core (after Rank 1 joins rendezvous on <WORKER_HOST>)
-RENDEZVOUS=192.168.100.10:29510 ./scripts/export-core.sh
+# 2. Export Recipe v3.2 TP2 RoCE core (after Rank 1 joins rendezvous on <WORKER_HOST>)
+RENDEZVOUS=192.168.100.10:29640 ./scripts/export-core.sh
 
-# 3. Install hardened think-off template & sanitized systemd units (or deploy via nepenth/llm-switch)
-sudo install -o root -g flare -m 0644 templates/mistral5-thinkoff.jinja /opt/flare/templates/mistral5-thinkoff.jinja
-# Using https://github.com/nepenth/llm-switch (resumes co-hosted voice stack automatically via COHOSTED_SERVICES=1):
-# llm-switch validate mistral5-nano-flare && llm-switch switch mistral5-nano-flare
+# 3. Deploy via https://github.com/nepenth/llm-switch (or systemd units under systemd/)
+# llm-switch validate mistral5-nano-v32-flare && llm-switch switch mistral5-nano-v32-flare
 
-# 4. Verify think-off, constrained JSON, C1-C4 throughput, and mixed ITL p95
+# 4. Verify think-off, constrained JSON, C1-C4 throughput, and mixed ITL
 python3 benchmarks/check_think_off.py --base-url http://127.0.0.1:8000/v1 --model spark-llm
 python3 benchmarks/bench_constrained_json.py --base-url http://127.0.0.1:8000 --model spark-llm
-python3 benchmarks/c1_c4_bench.py http://127.0.0.1:8000/v1/chat/completions spark-llm --thinking on --reasoning-effort low
+python3 benchmarks/c1_c4_bench.py http://127.0.0.1:8000/v1/chat/completions spark-llm
 python3 benchmarks/mixed_itl_bench.py --url http://127.0.0.1:8000/v1 --model spark-llm --prefill-words 15000
 ```
 
@@ -137,28 +155,27 @@ python3 benchmarks/mixed_itl_bench.py --url http://127.0.0.1:8000/v1 --model spa
 ## 🤝 Upstream Contributions & PR Ledger
 
 <p align="center">
-  <img src="assets/upstream-pr-status.svg" alt="Upstream Contributions and PR Ledger Status for Mistral 5 Nano V3.1 Stack as of 2026-12-20" width="100%" />
+  <img src="assets/upstream-pr-status.svg" alt="Upstream Contributions and PR Ledger Status for Mistral 5 Nano Recipe v3.2 as of 2026-12-24" width="100%" />
 </p>
 
-Verified upstream PR and issue statuses as of **2026-12-20**:
+Verified live GitHub statuses as of **2026-12-24**:
 
 | Upstream PR / Issue | Status | What It Contributes |
 | :--- | :---: | :--- |
-| [`local-inference-lab/hyperflare-recipes#558`](https://github.com/local-inference-lab/hyperflare-recipes/pull/558) | 🎉 **Merged** *(2026-12-20)* | Native `enable_thinking=false` and `reasoning_effort="none"` `[THINK][/THINK]` prefill + `minimal`/`medium` mapping in Mistral 5 `chat_template.jinja` (`14/14` tests, eliminates `FLARE_CHAT_TEMPLATE_OVERRIDE`) |
-| [`local-inference-lab/hyperflare-recipes#538`](https://github.com/local-inference-lab/hyperflare-recipes/pull/538) | 🎉 **Merged** *(2026-12-20)* | TP2/TP4 Decode Context Parallelism (DCP) with Vision & MTP (`-50%` KV VRAM, `+17.4%` Code C1) |
-| [`local-inference-lab/hyperflare-recipes#556`](https://github.com/local-inference-lab/hyperflare-recipes/pull/556) | 🎉 **Merged** *(2026-12-20)* | Autotune direct selected-attention tactics at `>=64` CTAs below `split_row_limit` |
-| [`local-inference-lab/flashinfer#616`](https://github.com/local-inference-lab/flashinfer/pull/616) | 🎉 **Merged** *(2026-12-20)* | Explicit direct override in `launch_sparse_paged_gqa` |
-| [`local-inference-lab/flashinfer#617`](https://github.com/local-inference-lab/flashinfer/pull/617) | 🎉 **Merged** *(2026-12-19)* | SM121 wide NVFP4 and BF16 LM-head defaults |
-| [`NVIDIA/hyperflare-inference#1255`](https://github.com/NVIDIA/hyperflare-inference/pull/1255) | 🎉 **Merged** *(2026-12-19)* | Size local GPU filter per host for multi-host deployment selection |
-| [`local-inference-lab/hyperflare-recipes#513`](https://github.com/local-inference-lab/hyperflare-recipes/pull/513) | 🎉 **Merged** | Initial Mistral 5 NemoChonk Nano recipe (contributed multi-host TP2 RoCE feedback & SM121 benchmarks) |
-| [`NVIDIA/hyperflare-inference#1223`](https://github.com/NVIDIA/hyperflare-inference/pull/1223) | ✅ **Ready To Merge** | Multi-rank TP & multi-host RoCE async `Execution.grammar_delivery` + `CUDA_DEVICE_MAX_CONNECTIONS=32` (`20/20` RoCE stress PASS, `113.8–118.7 tok/s` strict JSON) |
-| [`NVIDIA/hyperflare-inference#1190`](https://github.com/NVIDIA/hyperflare-inference/pull/1190) | ✅ **Ready To Merge** | Allow `PromptRawText` on speech-only cores & size `audio_input` `max_body_bytes` |
-| [`NVIDIA/hyperflare-inference#880`](https://github.com/NVIDIA/hyperflare-inference/pull/880) | ✅ **Ready To Merge** | Symmetric `thinking`/`enable_thinking` normalization (`8/8` probes + `/tokenize` parity) |
-| [`NVIDIA/hyperflare-inference#1163`](https://github.com/NVIDIA/hyperflare-inference/pull/1163) | ✅ **Ready To Merge** | Skip redundant pass-1 render & reuse shared prefix in `/v1/decisions` |
-| [`NVIDIA/hyperflare-inference#740`](https://github.com/NVIDIA/hyperflare-inference/issues/740) *(Issue)* | 🔬 **Open (Tracked)** | Concurrent NVMe `--prefix-cache-disk` restore Xid 13/32/69 under multi-host RoCE; V3.1 runs in-RAM 4.19M DCP KV cleanly (`0` Xids) |
+| [`NVIDIA/hyperflare-inference#1364`](https://github.com/NVIDIA/hyperflare-inference/pull/1364) | 🎉 **Merged** *(2026-12-23)* | Multi-rank TP `Execution.grammar_delivery` (supersedes `#1223`; unlocks `103.8–136.0 tok/s` JSON w/ 1-line recipe toggle) |
+| [`NVIDIA/hyperflare-inference#1264`](https://github.com/NVIDIA/hyperflare-inference/pull/1264) | 🎉 **Merged** *(2026-12-19)* | Enforce `thinking_token_budget` when model opens reasoning (verified `rtok=128`, counter `0→1`) |
+| [`local-inference-lab/hyperflare-recipes#552`](https://github.com/local-inference-lab/hyperflare-recipes/pull/552) | 🎉 **Merged** *(2026-12-24)* | Opt-in `--lm-head-quantization bf12` |
+| [`local-inference-lab/flashinfer#703`](https://github.com/local-inference-lab/flashinfer/pull/703) · [`#714`](https://github.com/local-inference-lab/flashinfer/pull/714) · [`#740`](https://github.com/local-inference-lab/flashinfer/pull/740) | 🎉 **Merged** *(2026-12-24)* | Inline CSF Phase-2, L2 W4A8 direct-pool streaming, SM121 DSA indexer CTA cap |
+| [`local-inference-lab/hyperflare-recipes#558`](https://github.com/local-inference-lab/hyperflare-recipes/pull/558) · [`#538`](https://github.com/local-inference-lab/hyperflare-recipes/pull/538) · [`#556`](https://github.com/local-inference-lab/hyperflare-recipes/pull/556) | 🎉 **Merged** *(2026-12-20)* | Native `[THINK][/THINK]` think-off, TP2/TP4 DCP (`-50%` KV), direct selected-attention autotune |
+| [`local-inference-lab/flashinfer#616`](https://github.com/local-inference-lab/flashinfer/pull/616) · [`#617`](https://github.com/local-inference-lab/flashinfer/pull/617) · [`hyperflare#1255`](https://github.com/NVIDIA/hyperflare-inference/pull/1255) | 🎉 **Merged** *(2026-12-19/20)* | Sparse paged GQA override, SM121 wide NVFP4/BF16 defaults, multi-host GPU filter |
+| [`NVIDIA/hyperflare-inference#1407`](https://github.com/NVIDIA/hyperflare-inference/pull/1407) | ✅ **Open** | Exclude non-text-only prompts from Mixed prefill (verified **`9/9`** Vision w/ `--mixed-prefill`) |
+| [`NVIDIA/hyperflare-inference#880`](https://github.com/NVIDIA/hyperflare-inference/pull/880) | ✅ **Open** | Symmetric `thinking`/`enable_thinking` normalization |
+| [`local-inference-lab/hyperflare-recipes#632`](https://github.com/local-inference-lab/hyperflare-recipes/pull/632) · [`#619`](https://github.com/local-inference-lab/hyperflare-recipes/pull/619) · [`#629`](https://github.com/local-inference-lab/hyperflare-recipes/pull/629) | ✅ **Open** | Coalesced shared+routed MoE AR, column-sharded `tok_embeddings`, rank-local DCP top-k merge |
+| [`local-inference-lab/hyperflare-recipes#630`](https://github.com/local-inference-lab/hyperflare-recipes/pull/630) · [`#631`](https://github.com/local-inference-lab/hyperflare-recipes/pull/631) · [`#628`](https://github.com/local-inference-lab/hyperflare-recipes/pull/628) | ✅ **Open** | Conv rollback fix, bound-graph Blackwell PDL, CoreStorage VRAM leak fix |
+| [`local-inference-lab/hyperflare-recipes#543`](https://github.com/local-inference-lab/hyperflare-recipes/pull/543) · [`#561`](https://github.com/local-inference-lab/hyperflare-recipes/pull/561) | ✅ **Open** | MTP `[K;V]` absorb slice & `request_ids` forwarding |
+| [`NVIDIA/hyperflare-inference#740`](https://github.com/NVIDIA/hyperflare-inference/issues/740) *(Issue)* | 🔬 **Open (Tracked)** | Concurrent NVMe `--prefix-cache-disk` restore Xids under RoCE; Recipe v3.2 runs in-RAM 4.19M DCP KV cleanly (`0` Xids) |
 
-- **Full PR stack & local patch provenance:** see [`patches/README.md`](patches/README.md) and [`docs/BUILD.md`](docs/BUILD.md).
-- **Cluster switching & co-hosted voice coordination:** [`nepenth/llm-switch`](https://github.com/nepenth/llm-switch) with [`profiles/mistral5-nano-flare.conf`](profiles/mistral5-nano-flare.conf) (`COHOSTED_SERVICES=1`).
+- **Cluster switching & co-hosted voice coordination:** [`nepenth/llm-switch`](https://github.com/nepenth/llm-switch) with [`profiles/mistral5-nano-flare.conf`](profiles/mistral5-nano-flare.conf).
 
 ## License
 

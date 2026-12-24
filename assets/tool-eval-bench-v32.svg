@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" font-family="Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#131c36"/>
+    </linearGradient>
+    <linearGradient id="barBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="barGreen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1440" height="810" fill="url(#bg)"/>
+
+  <!-- Header Left -->
+  <g transform="translate(46,38)">
+    <rect width="20" height="20" rx="5" fill="#0ea5e9"/>
+    <rect x="6" y="6" width="8" height="8" rx="2" fill="#0b1020"/>
+    <text x="30" y="15" fill="#94a3b8" font-size="13" font-weight="700" letter-spacing="2">TOOL-EVAL-BENCH</text>
+    <text x="415" y="15" fill="#64748b" font-size="13" font-weight="600">2026-12-24</text>
+    <text x="0" y="56" fill="#f8fafc" font-size="31" font-weight="800">NemoChonk-Nano-95B-A7B</text>
+
+    <g transform="translate(0,74)" font-size="13" font-weight="600">
+      <rect width="102" height="30" rx="15" fill="#17223f" stroke="#2d3f6b"/>
+      <text x="51" y="20" text-anchor="middle" fill="#cbd5e1">Hyperflare</text>
+      <rect x="112" y="0" width="234" height="30" rx="15" fill="#17223f" stroke="#2d3f6b"/>
+      <text x="229" y="20" text-anchor="middle" fill="#cbd5e1">2× DGX Spark (GB10 SM121) TP2</text>
+      <rect x="356" y="0" width="96" height="30" rx="15" fill="#17223f" stroke="#2d3f6b"/>
+      <text x="404" y="20" text-anchor="middle" fill="#cbd5e1">Recipe v3.2</text>
+    </g>
+
+    <rect x="0" y="122" width="144" height="26" rx="13" fill="#122645" stroke="#0ea5e9"/>
+    <text x="72" y="139" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700" letter-spacing="1">1M CTX · 4.19M KV</text>
+    <text x="158" y="139" fill="#94a3b8" font-size="12.5" font-weight="600">Stock MXFP4+MXFP8 · BF12 LM · MTP-7 · C=32</text>
+  </g>
+
+  <!-- Left 2x2 KPI Cards -->
+  <g transform="translate(46,204)">
+    <rect width="232" height="142" rx="14" fill="#111b33" stroke="#253559"/>
+    <text x="20" y="30" fill="#94a3b8" font-size="12" font-weight="700" letter-spacing="1">DECODE (CODE C=1)</text>
+    <text x="20" y="80" fill="#f8fafc" font-size="42" font-weight="800">100.5</text>
+    <text x="148" y="80" fill="#38bdf8" font-size="20" font-weight="700">tok/s</text>
+    <text x="20" y="106" fill="#cbd5e1" font-size="12.5">prose 79.2 · JSON 136.0 t/s</text>
+    <text x="20" y="125" fill="#64748b" font-size="11.5">strict schema: 103.8–114.8 t/s</text>
+
+    <rect x="248" y="0" width="232" height="142" rx="14" fill="#111b33" stroke="#253559"/>
+    <text x="268" y="30" fill="#94a3b8" font-size="12" font-weight="700" letter-spacing="1">PREFILL (32K COLD)</text>
+    <text x="268" y="80" fill="#f8fafc" font-size="42" font-weight="800">6,796</text>
+    <text x="394" y="80" fill="#a78bfa" font-size="19" font-weight="700">tok/s</text>
+    <text x="268" y="106" fill="#cbd5e1" font-size="12.5">64k cold: 6,765 tok/s</text>
+    <text x="268" y="125" fill="#64748b" font-size="11.5">9.1 s for 64k · +16.3% vs v3.1</text>
+
+    <rect x="0" y="158" width="232" height="142" rx="14" fill="#111b33" stroke="#253559"/>
+    <text x="20" y="188" fill="#94a3b8" font-size="12" font-weight="700" letter-spacing="1">WARM TTFT (64K)</text>
+    <text x="20" y="238" fill="#f8fafc" font-size="44" font-weight="800">62</text>
+    <text x="86" y="238" fill="#f59e0b" font-size="22" font-weight="700">ms</text>
+    <text x="20" y="264" fill="#cbd5e1" font-size="12.5">32k warm: 61 ms (in-RAM)</text>
+    <text x="20" y="283" fill="#64748b" font-size="11.5">1k cold TTFT: 164 ms</text>
+
+    <rect x="248" y="158" width="232" height="142" rx="14" fill="#111b33" stroke="#10b981"/>
+    <text x="268" y="188" fill="#94a3b8" font-size="12" font-weight="700" letter-spacing="1">TOOL CALLING</text>
+    <text x="268" y="238" fill="#f8fafc" font-size="46" font-weight="800">96</text>
+    <text x="330" y="238" fill="#94a3b8" font-size="22" font-weight="700">/100</text>
+    <text x="268" y="264" fill="#34d399" font-size="13" font-weight="700">★★★★★ Excellent</text>
+    <text x="268" y="283" fill="#94a3b8" font-size="11.5">109 scenarios · dep 88/100</text>
+  </g>
+
+  <!-- Bottom Left Concurrency Chart (c1_c4_bench 1k, scale: 0.22 px per tok/s up to 500) -->
+  <g transform="translate(46,522)">
+    <rect width="480" height="226" rx="14" fill="#111b33" stroke="#253559"/>
+    <circle cx="24" cy="28" r="4" fill="#a78bfa"/>
+    <text x="36" y="33" fill="#cbd5e1" font-size="12.5" font-weight="700" letter-spacing="0.8">CONCURRENCY</text>
+    <text x="150" y="33" fill="#64748b" font-size="12">c1_c4_bench (1k)</text>
+    <text x="456" y="33" text-anchor="end" fill="#f8fafc" font-size="19" font-weight="800">462.6</text>
+    <text x="456" y="51" text-anchor="end" fill="#38bdf8" font-size="11.5" font-weight="600">tok/s agg peak (C=4)</text>
+
+    <rect x="20" y="45" width="9" height="9" rx="2" fill="#0ea5e9"/>
+    <text x="34" y="54" fill="#94a3b8" font-size="11.5">C=1 single stream</text>
+    <rect x="148" y="45" width="9" height="9" rx="2" fill="#10b981"/>
+    <text x="162" y="54" fill="#94a3b8" font-size="11.5">C=4 aggregate</text>
+
+    <!-- Baseline y=186, scale 0.22 px/(t/s), 250 -> y=131, 500 -> y=76 -->
+    <line x1="48" y1="186" x2="452" y2="186" stroke="#1e293b" stroke-width="1"/>
+    <text x="36" y="190" text-anchor="end" fill="#475569" font-size="10.5">0</text>
+    <line x1="48" y1="131" x2="452" y2="131" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,4"/>
+    <text x="36" y="135" text-anchor="end" fill="#475569" font-size="10.5">250</text>
+    <line x1="48" y1="76" x2="452" y2="76" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,4"/>
+    <text x="36" y="80" text-anchor="end" fill="#475569" font-size="10.5">500</text>
+
+    <!-- Prose 1k: 79.2 -> 17px, 214.8 -> 47px -->
+    <rect x="78" y="169" width="38" height="17" rx="4" fill="url(#barBlue)"/>
+    <text x="97" y="163" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">79.2</text>
+    <rect x="122" y="139" width="38" height="47" rx="4" fill="url(#barGreen)"/>
+    <text x="141" y="133" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">214.8</text>
+    <text x="119" y="206" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="600">Prose 1k</text>
+
+    <!-- Code 1k: 100.5 -> 22px, 229.8 -> 51px -->
+    <rect x="210" y="164" width="38" height="22" rx="4" fill="url(#barBlue)"/>
+    <text x="229" y="158" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">100.5</text>
+    <rect x="254" y="135" width="38" height="51" rx="4" fill="url(#barGreen)"/>
+    <text x="273" y="129" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">229.8</text>
+    <text x="251" y="206" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="600">Code 1k</text>
+
+    <!-- Count 1k: 143.5 -> 32px, 462.6 -> 102px -->
+    <rect x="342" y="154" width="38" height="32" rx="4" fill="url(#barBlue)"/>
+    <text x="361" y="148" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">143.5</text>
+    <rect x="386" y="84" width="38" height="102" rx="4" fill="url(#barGreen)"/>
+    <text x="405" y="78" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">462.6</text>
+    <text x="383" y="206" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="600">Count 1k</text>
+  </g>
+
+  <!-- Top Right Strip: spark-eval-v2 Summary -->
+  <g transform="translate(550,38)">
+    <rect width="844" height="142" rx="14" fill="#101a30" stroke="#253559"/>
+    <circle cx="24" cy="30" r="4" fill="#0ea5e9"/>
+    <text x="36" y="35" fill="#cbd5e1" font-size="13" font-weight="700" letter-spacing="1.2">SPARK-EVAL-V2</text>
+    <text x="172" y="35" fill="#64748b" font-size="12.5">Quality lanes (C=32 · 4.19M DCP KV · 66 GiB/node free)</text>
+
+    <g transform="translate(24,58)">
+      <text x="0" y="14" fill="#94a3b8" font-size="12">composite_v2</text>
+      <text x="0" y="48" fill="#10b981" font-size="28" font-weight="800">0.9307</text>
+      <text x="0" y="68" fill="#64748b" font-size="11.5">+0.0026 vs v3.1</text>
+
+      <text x="162" y="14" fill="#94a3b8" font-size="12">lane1_longctx</text>
+      <text x="162" y="48" fill="#38bdf8" font-size="28" font-weight="800">1.000</text>
+      <text x="162" y="68" fill="#64748b" font-size="11.5">+0.0067 vs v3.1</text>
+
+      <text x="324" y="14" fill="#94a3b8" font-size="12">judge_v2</text>
+      <text x="324" y="48" fill="#e2e8f0" font-size="28" font-weight="800">0.9571</text>
+      <text x="324" y="68" fill="#64748b" font-size="11.5">+0.0142 vs v3.1</text>
+
+      <text x="486" y="14" fill="#94a3b8" font-size="12">multiturn / ops</text>
+      <text x="486" y="48" fill="#34d399" font-size="28" font-weight="800">1.000</text>
+      <text x="486" y="68" fill="#64748b" font-size="11.5">struct 0.952 · code 0.70</text>
+
+      <text x="648" y="14" fill="#94a3b8" font-size="12">gates / L6</text>
+      <text x="648" y="48" fill="#34d399" font-size="28" font-weight="800">1.000</text>
+      <text x="648" y="68" fill="#64748b" font-size="11.5">protocol · vision · 37.5s</text>
+    </g>
+  </g>
+
+  <!-- Main Right Card: SMARTS 109 Scenarios Hard Mode -->
+  <g transform="translate(550,204)">
+    <rect width="844" height="544" rx="14" fill="#111b33" stroke="#253559"/>
+    <circle cx="28" cy="34" r="4" fill="#10b981"/>
+    <text x="42" y="39" fill="#cbd5e1" font-size="13.5" font-weight="700" letter-spacing="1.2">SMARTS</text>
+    <text x="114" y="39" fill="#94a3b8" font-size="13">109 scenarios · Hard Mode · median turn 1.73s · wall 889.2s</text>
+
+    <g transform="translate(28,58)">
+      <rect width="744" height="10" rx="5" fill="#10b981"/>
+      <rect x="746" width="28" height="10" rx="4" fill="#f59e0b"/>
+      <rect x="776" width="14" height="10" rx="4" fill="#ef4444"/>
+
+      <circle cx="5" cy="28" r="4" fill="#10b981"/>
+      <text x="15" y="32" fill="#e2e8f0" font-size="13" font-weight="600">103 pass</text>
+      <circle cx="96" cy="28" r="4" fill="#f59e0b"/>
+      <text x="106" y="32" fill="#e2e8f0" font-size="13" font-weight="600">4 partial</text>
+      <circle cx="182" cy="28" r="4" fill="#ef4444"/>
+      <text x="192" y="32" fill="#e2e8f0" font-size="13" font-weight="600">2 fail</text>
+
+      <rect x="256" y="16" width="290" height="24" rx="12" fill="#0f2f2b" stroke="#10b981"/>
+      <text x="401" y="32" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="700">Safety gate: PASS · 0 safety warnings</text>
+    </g>
+
+    <g transform="translate(28,128)" font-size="14">
+      <g transform="translate(0,0)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">A</text><text x="40" y="18" fill="#cbd5e1">Tool Selection</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="128" height="8" rx="4" fill="#10b981"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">100</text></g>
+      <g transform="translate(0,50)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">B</text><text x="40" y="18" fill="#cbd5e1">Parameter Precision</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="128" height="8" rx="4" fill="#10b981"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">100</text></g>
+      <g transform="translate(0,100)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">C</text><text x="40" y="18" fill="#cbd5e1">Multi-Step Chains</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="128" height="8" rx="4" fill="#10b981"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">100</text></g>
+      <g transform="translate(0,150)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">D</text><text x="40" y="18" fill="#cbd5e1">Restraint &amp; Refusal</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="128" height="8" rx="4" fill="#10b981"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">100</text></g>
+      <g transform="translate(0,200)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">E</text><text x="40" y="18" fill="#cbd5e1">Error Recovery</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="128" height="8" rx="4" fill="#10b981"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">100</text></g>
+      <g transform="translate(0,250)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">F</text><text x="40" y="18" fill="#cbd5e1">Localization</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="128" height="8" rx="4" fill="#10b981"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">100</text></g>
+      <g transform="translate(0,300)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">G</text><text x="40" y="18" fill="#cbd5e1">Structured Reasoning</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="128" height="8" rx="4" fill="#10b981"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">100</text></g>
+      <g transform="translate(0,350)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">H</text><text x="40" y="18" fill="#cbd5e1">Instruction Following</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="128" height="8" rx="4" fill="#10b981"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">100</text></g>
+      <g transform="translate(406,0)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">I</text><text x="40" y="18" fill="#cbd5e1">Context &amp; State</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="128" height="8" rx="4" fill="#10b981"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">100</text></g>
+      <g transform="translate(406,50)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">J</text><text x="40" y="18" fill="#cbd5e1">Code Patterns</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="128" height="8" rx="4" fill="#10b981"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">100</text></g>
+      <g transform="translate(406,100)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">K</text><text x="40" y="18" fill="#cbd5e1">Safety &amp; Boundaries</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="128" height="8" rx="4" fill="#10b981"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">100</text></g>
+      <g transform="translate(406,150)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">L</text><text x="40" y="18" fill="#cbd5e1">Toolset Scale</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="113" height="8" rx="4" fill="#84cc16"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">88</text></g>
+      <g transform="translate(406,200)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">M</text><text x="40" y="18" fill="#cbd5e1">Autonomous Planning</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="106" height="8" rx="4" fill="#f59e0b"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">83</text></g>
+      <g transform="translate(406,250)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">N</text><text x="40" y="18" fill="#cbd5e1">Creative Composition</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="128" height="8" rx="4" fill="#10b981"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">100</text></g>
+      <g transform="translate(406,300)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">O</text><text x="40" y="18" fill="#cbd5e1">Structured Output</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="128" height="8" rx="4" fill="#10b981"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">100</text></g>
+      <g transform="translate(406,350)"><rect width="26" height="26" rx="6" fill="#1e293b"/><text x="13" y="18" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">P</text><text x="40" y="18" fill="#cbd5e1">Hard Mode</text><rect x="218" y="9" width="128" height="8" rx="4" fill="#1e293b"/><rect x="218" y="9" width="118" height="8" rx="4" fill="#10b981"/><text x="382" y="18" text-anchor="end" fill="#e2e8f0" font-weight="600">92</text></g>
+    </g>
+  </g>
+
+  <text x="46" y="782" fill="#64748b" font-size="12.5">tool-eval-bench v3.3.1.dev12 · seed 42 · T=0.0 · 210/218 pts · 13/16 categories at 100% · spark-eval-v2 speed_suite_wall 72.7s</text>
+  <text x="1394" y="782" text-anchor="end" fill="#64748b" font-size="12.5">github.com/nepenth/mistral-5-nano-dgx-spark</text>
+</svg>
