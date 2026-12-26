@@ -4,22 +4,22 @@ This repository documents and packages our **Hyperflare TP2 RoCEv2** serving rec
 
 ## Quick Orientation
 
-- **Primary Model:** Official stock `mistralai/NemoChonk-Nano-95B-A7B-Preview` (unmodified MXFP4 routed experts + MXFP8 dense/attention + BF16 GDP/latent/Pixtral ViT/`lm_head`, 1M context, depth-3 MTP, lossless NVFP4 draft head).
+- **Primary Model:** Official stock `mistralai/NemoChonk-Nano-95B-A7B-Preview` (unmodified MXFP4 routed experts + MXFP8 dense/attention + BF16 Pixtral ViT, BF12 `lm_head` `#552`, MXFP8 GDP + depth-7 MTP draft head, 1M context).
 - **Target Platform Note:** 2× GB10 SM121 over dual-rail RoCEv2 TP2 is a community-validated setup (upstream `hyperflare-recipes#513` targets SM120 PCIe). Only add upstream's `unqualified` tag inside upstream Hyperflare PRs if reviewers expect it.
 - **Zero External Comparisons:** Keep this repo standalone. Do not add comparative tables, claims, or references to other community recipes, engines, or quantization labs.
 
 ## Core Architecture & Serving Invariants
 
-1. **Unmodified Official Stock Weights + NVFP4 Draft Head:** Never re-quantize target weights; `--draft-head-quantization nvfp4` is mathematically lossless under speculative rejection sampling and cuts MTP draft latency to `0.97 ms/step` (`233 GB/s`).
-2. **Recipe v3.2 Stack (`#552` BF12 LM + MXFP8 GDP/Draft + MTP-7 + `#1364` Async Grammar + `#538` DCP + `#1407` Vision Guard + `#632`/`#619`/`#629`/`#630`/`#631`/`#628`):**
-   - `hyperflare-recipes#552` (BF12 `lm_head`) + `--gdp-quantization mxfp8 --draft-head-quantization mxfp8 --mtp-draft-tokens 7 --speculative-token-capacity 128 --packed-prefill --mixed-prefill`.
-   - `hyperflare-inference#1364` (merged, superseding `#1223`) + `grammar_delivery_enabled() -> True` + `CUDA_DEVICE_MAX_CONNECTIONS=32`: **`103.8–114.8 tok/s`** strict JSON (`24/24` exact), **`136.0 tok/s`** eval JSON, **`20/20`** RoCE stress PASS.
-   - `hyperflare-inference#1407`: Vision mixed-prefill guard (**`9/9`** `256×256` RGB PASS with `--mixed-prefill` enabled).
-   - `hyperflare-inference#1264` (merged): `thinking_token_budget` enforcement verified (`rtok=128`, counter `0→1`).
-   - `hyperflare-recipes#538` (DCP) + `#558`: **`4.19M` KV in `13.1 GiB/node`**, native `[THINK][/THINK]` prefill baked in.
+1. **Unmodified Official Stock Target Weights + Lossless Draft Head:** Never re-quantize routed MoE or attention target weights; draft-head quantization (`mxfp8` in depth-7 MTP, or `nvfp4` in depth-3 MTP) is mathematically lossless under speculative rejection sampling.
+2. **Recipe v3.4 Stack (`682c09473` + `#1509` + `#1407` + `#1490`/`#1488`/`#1190`/`#880` on Recipe v3.2 Core):**
+   - **Core (`#552` + `#538` + `#558` + `#632`/`#619`/`#629`/`#630`/`#631`/`#628`):** `--lm-head-quantization bf12 --gdp-quantization mxfp8 --draft-head-quantization mxfp8 --mtp-draft-tokens 7 --speculative-token-capacity 128 --packed-prefill --mixed-prefill`, with `grammar_delivery_enabled() -> True` (`#1364` merged) and `CUDA_DEVICE_MAX_CONNECTIONS=32`.
+   - **Runtime (`flare-nano-v34`, `hyperflare-inference` `682c09473`):** Includes merged `#1486` (host-full VMM demotion & shared-KV eviction), `#1493`+`#1502` (GB10 unified-memory strided bounce), `#1482` (zero-copy GPU prefix-cache split), `#1364` (async multi-rank grammar), and `#1264` (`thinking_token_budget`).
+   - **Cherry-picks included:** `#1509` (literal control markers in tool-call JSON args), `#1407` (v2 Vision mixed-prefill guard, `9/9` PASS), `#1490` (`AudioFeatureSlot` cache), `#1488` (`SpeechPromptFormat`), `#1190`, `#880` (`reasoning_effort="none"`).
+   - **Intentionally excluded (`#1508`):** Controlled `T=0.0`/`seed=42` A/B proved `NVIDIA/hyperflare-inference#1508` regresses `tool-eval-bench` `safety_gate` and `TC-60`/`TC-73`/`TC-108` on Mistral 5 Nano; do **not** cherry-pick `#1508` without re-verifying `tool-eval-bench` Hard Mode.
+   - **Verified v3.4 headline results:** **`96/100`** `tool-eval-bench` (`209/218`, **`95%` Hard Mode w/ `0` fails**, **`1.63 s`** median turn, `safety_gate: PASS`), **`0.9194`** `spark-eval-v2` empirical in **`614.8 s`** (`-16.3%`), **`107.1 / 101.1 tok/s`** Code 8k/1k C=1, **`80.2 / 79.9 tok/s`** Prose 8k/1k C=1, **`482.0 tok/s`** Count C=4, **`109.5–115.9 tok/s`** strict JSON (`24/24` exact), **`32.0 ms`** mean mixed ITL (`-23.1%`).
 3. **Runtime Storage & Memory Budget:**
    - **In-RAM prefix cache only (`NVIDIA/hyperflare-inference#740`):** Do not enable `--prefix-cache-disk` on GB10 until concurrent NVMe restore Xids are resolved upstream. Always export fresh cores without `--reuse-weights`.
-   - **Memory Budget:** Loaded model footprint is `34.23 GiB/node`. Setting `--memory-limit -14G --max-concurrency 32 --kv-cache-limit 4194304` allocates **`13.1 GiB/node`** under DCP (`4.19M` hot KV tokens = `4×` full 1M contexts, `580` snapshot slots), leaving **`66–67 GiB/node`** free (`~50–52 GiB/node` w/ legacy co-hosted voice, or headroom for a `~40 GiB` single-Spark voice model).
+   - **Memory Budget:** Loaded model footprint is `34.23 GiB/node`. Setting `--memory-limit -14G --max-concurrency 32 --kv-cache-limit 4194304` allocates **`13.1 GiB/node`** under DCP (`4.19M` hot KV tokens = `4×` full 1M contexts, `580` snapshot slots), leaving **`66–67 GiB/node`** free (ample headroom for co-hosted native Hyperflare voice services with `0 B` swap).
    - **Startup Ordering (Co-Hosted):** Always start `flare-rank1` (with NO core ref arg) + `flare-cluster` (with `--tensor-parallel 2`) *before* co-hosted GPU services.
 
 ## Release Assets (REQUIRED)

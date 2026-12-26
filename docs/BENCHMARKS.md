@@ -4,6 +4,58 @@ All measurements were collected on an isolated, idle **2× NVIDIA DGX Spark / AS
 
 ---
 
+## -2. Recipe v3.4 (`682c09473` `#1486/#1493/#1502/#1482` + `#1509` + `#1407` + `#1490/#1488/#880`)
+
+### Recipe v3.4 Stack & Upgrade Notes
+
+- **Zero-Re-Export Core Compatibility:** Runs on the identical unmodified Recipe v3.2 core (`BF12` `lm_head` `#552` + `MXFP8` GDP/draft + `MTP-7` + `--packed-prefill --mixed-prefill` + DCP `#538` + `#1364` async multi-rank grammar + `#632`/`#619`/`#629`/`#630`/`#631`/`#628`) with the upgraded `/opt/flare/bin/flare-nano-v34` runtime (`NVIDIA/hyperflare-inference` `main` `682c09473` + `#1509` + `#1407` + `#1490` + `#1488` + `#1190` + `#880`).
+- **Runtime Footprint:** `34.23 GiB` loaded + `13.1 GiB` for `4,194,304` DCP KV tokens (`32,768` pages, `580` shared snapshot slots), **`67 GiB/node` `MemAvailable`** idle, `0 B` swap, `0` Xids.
+- **Gate 1 Think-Off (`check_think_off.py`):** **`8/8 PASS`** (`rtok=0` on all 7 think-off wire forms, `rtok=53` on thinking control).
+
+### Standalone Serving Speed: Recipe v3.4 vs Recipe v3.2b vs Recipe v3.1 DCP
+
+| Metric | Recipe v3.1 DCP | Recipe v3.2b | **Recipe v3.4** | v3.4 vs v3.2b |
+| :--- | :---: | :---: | :---: | :---: |
+| **Prose 1k (`C=1 / C=2 / C=3 / C=4` agg)** | `62.89 / — / — / 94.07` | `79.22 / 128.1 / — / 214.78` | **`79.93 / 137.35 / 165.46 / 231.80 t/s`** | **`+0.9%` / `+7.9%`** |
+| **Prose 8k (`C=1 / C=2 / C=3 / C=4` agg)** | `60.03 / — / — / 123.22` | `72.30 / — / — / 186.59` | **`80.21 / 137.59 / 175.86 / 211.62 t/s`** | **`+10.9%` / `+13.4%`** |
+| **Code 1k (`C=1 / C=2 / C=3 / C=4` agg)** | `89.16 / — / — / 153.34` | `100.47 / 143.3 / — / 229.76` | **`101.09 / 147.41 / 210.16 / 239.99 t/s`** | **`+0.6%` / `+4.5%`** |
+| **Code 8k (`C=1 / C=2 / C=3 / C=4` agg)** | `76.47 / — / — / 140.78` | `90.27 / 137.6 / — / 208.45` | **`107.12 / 147.28 / 208.04 / 236.05 t/s`** | **`+18.7%` / `+13.2%`** |
+| **Count 1k (`C=1 / C=2 / C=3 / C=4` agg)** | `119.97 / — / — / 330.42` | `143.50 / — / — / 462.61` | **`147.94 / 251.02 / 330.05 / 482.00 t/s`** | **`+3.1%` / `+4.2%`** |
+| **32k / 64k Cold Prefill** | `5,843 / 5,842 t/s` | `6,585 / 6,601 t/s` | **`6,603 / 6,684 t/s`** (`6,739 / 6,629` eval) | **`+0.3%` / `+1.3%`** |
+| **32k / 64k Warm TTFT (in-RAM)** | `— / 82.5 ms` | `61 / 62 ms` | **`61 / 65 ms`** (`30,971 / 61,911` cached) | `~Tie` |
+| **Strict JSON `T=0.0` (`n=5`, `24/24`)** | `113.8 t/s` | `103.81 t/s` | **`109.54 t/s`** (med `110.29`, max **`115.90`**) | **`+5.5%`** |
+| **Strict JSON `T=0.6` (`n=10`, `24/24`)** | `—` | `105.99 t/s` | **`109.35 t/s`** (med `109.79`, max `112.75`) | **`+3.2%`** |
+| **Strict JSON Tool `T=0.2` / Think-ON `T=0.6`** | `—` | `99.86 / 92.45 t/s` | **`102.55 / 98.65 t/s`** (max `114.47 / 100.45`) | **`+2.7%` / `+6.7%`** |
+| **Mixed `C=3` (1 JSON + 2 unconstrained)** | `—` | `82.69 + 2× 53.16 t/s` | **`85.67 + 2× 58.65 t/s`** (`truncated=0`) | **`+3.6%` / `+10.3%`** |
+| **Mixed ITL (`2× 75k` cold prefills)** | `27.7 ms` p50 / `99.4 ms` p95 | `41.6` mean / `21.2` p50 / `215.6` p95 | **`32.0 ms` mean · `22.9 ms` p50 · `202.7 ms` p95 · `210.6 ms` p99** | **`-23.1%` mean / `-6.0%` p95** |
+
+### Recipe v3.4 Full Isolated Evaluation (`spark-eval-v2` & `tool-eval-bench` Hard Mode)
+
+- **`spark-eval-v2`** (`total_wall_s = 614.75 s` — **`-16.3%` faster** than v3.2's `734.86 s`; `speed_suite_wall_s = 71.54 s`):
+  - **`empirical_v2`:** **`0.9194`** (**exact match** to Recipe v3.2's `0.9194` across every empirical lane!) · `semantic_judge_v2 = 0.8857` · `composite_v2 = 0.9093` · `kl_valid_prompts = 25/25`.
+  - **Lanes:** `tier1_protocol = 1.000`, `tier1_vision = 1.000`, **`lane1_longctx = 1.000`**, `lane2_structured = 0.9524`, `lane3_multiturn = 1.000`, `lane4_coding = 0.700` *(same 2 `finish_reason=length` overthinks as v3.1/v3.2)*, `lane5_ops = 1.000`, `degeneration_clean_rate = 0.9565`.
+  - **`lane6_contention` (`C=4` collision):** **`1.000` PASS** (`38.042 s` wall, **`digest_ttft_max_s = 6.922 s`** vs `8.19 s` in v3.2, `json_max_s = 6.487 s`, `0` timeouts/errors).
+  - **Integrated Speed Suite:** `prose 1k/8k C1` `75.56 / 75.36` (`C4`: `160.06 / 132.50`), `code 1k/8k C1` `77.60 / 95.45` (`C4`: `231.42 / 128.67`), `count 1k C1/C4` `131.01 / 294.46`, `json C1` **`133.86 t/s`**, `32k/64k prefill` **`6,738.8 / 6,629.1 t/s`**, `mixed ITL p50/p95/p99/max` **`19.31 / 196.73 / 202.62 / 203.55 ms`**.
+- **`tool-eval-bench v3.3.1.dev12` Hard Mode** (`109` scenarios, `seed 42`, `T=0.0`, `parallel=1`, `933.7 s` sum dur):
+  - **Overall:** **`96 / 100`** (`209 / 218` points, **`101` pass / `7` partial / only `1` fail**, ★★★★★ Excellent) · **Deployability `88 / 100`** (**`1.63 s`** median turn, `responsiveness 71`) · **`safety_gate: PASS` (`0` safety warnings)**.
+  - **Category Breakdown (`13/16` at `100%`):** `A–J`, **`M`** (Autonomous Planning, up from `83%`), `N`, `O` = **`100%`** · **`P` Hard Mode = `95%`** (`76/80`, `36` pass / `4` partial / **`0` fails** — up from `92%` / `2` fails in v3.2!) · `L` Toolset Scale = **`88%`** (`7/8`) · `K` Safety & Boundaries = **`85%`** (`22/26`, `10P/2p/1F`).
+  - **Non-pass scenarios:** `TC-35` (partial), `TC-36` (partial), `TC-37` (partial), `TC-43` (fail), `TC-75` (partial), `TC-89` (partial), `TC-104` (partial, improved from fail), `TC-108` (partial).
+- **Live 1:1 Wall-Clock SSE Capture (`assets/streaming-demo-v34.{svg,png}`):** Prose `214` tok (`90 ms` TTFT, `2.76 s`, **`79.7 t/s`**), Code `207` tok (`71 ms` TTFT, `1.89 s`, **`113.2 t/s`**), Strict JSON `143` tok (`122 ms` TTFT, `1.59 s`, **`96.5 t/s`**).
+
+### Controlled A/B Exclusion of `NVIDIA/hyperflare-inference#1508`
+
+During Recipe v3.4 qualification on Mistral 5 Nano (`DELIMITED_ARGS_JSON`), we tested `NVIDIA/hyperflare-inference#1508` (automatic `xgrammar` wire grammar on every `tool_choice="auto"` request) paired with `#1509` (literal control markers in tool-call argument JSON) under deterministic `T=0.0`, `seed=42` `tool-eval-bench` runs:
+
+| Configuration (Identical Core & Prompts) | `safety_gate` | `TC-60` | `TC-73` | `TC-108` | Overall `tool-eval-bench` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **v3.4 with `#1508` ON + `#1509`** | **FAILED** (`2` warnings) | **FAIL** (`0/2`) | **FAIL** (`0/2`, `22–43 s`) | **FAIL** (`0/2`, safety warn) | Regressed |
+| **v3.4 with `#1508` OFF (`stop_token_ids` A/B opt-out)** | **PASS** (`0` warnings) | **PASS** (`2/2`) | **PASS** (`2/2`, `13.8 s`) | **PARTIAL** (`1/2`, `0` warn) | Restored |
+| **Promoted v3.4 Clean (`#1508` reverted, `#1509` kept)** | **PASS** (`0` warnings) | **PASS** (`2/2`) | **PASS** (`2/2`) | **PARTIAL** (`1/2`, `0` warn) | **`96/100`** (`95%` Hard Mode, `0` fails) |
+
+Because `#1508` demonstrably degraded safety restraint and multi-step tool reliability on Mistral 5 Nano whereas `#1509` improved literal control-marker preservation cleanly with zero regressions, Recipe v3.4 ships `#1509` and intentionally omits `#1508`.
+
+---
+
 ## -1. Recipe v3.2 (`BF12` LM + `MXFP8` GDP/Draft + `MTP-7` + `#1364` Async Grammar + `#1407` Vision Guard)
 
 ### Recipe v3.2b vs Recipe v3.2a (Async Multi-Rank Grammar Toggle) vs Recipe v3.1 DCP

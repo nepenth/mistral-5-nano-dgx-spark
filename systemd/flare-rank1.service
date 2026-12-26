@@ -1,5 +1,5 @@
 [Unit]
-Description=Hyperflare LLM cluster rank 1 (mistral5-nano-v32)
+Description=Hyperflare LLM cluster rank 1 (mistral5-nano-v34)
 After=network-online.target nvidia-gpu-clock-cap.service
 Wants=network-online.target nvidia-gpu-clock-cap.service
 StartLimitIntervalSec=0
@@ -15,7 +15,7 @@ Environment=FLARE_ALLOW_GREEDY=1
 Environment=CUDA_DEVICE_MAX_CONNECTIONS=32
 LimitNOFILE=1048576
 LimitMEMLOCK=infinity
-ExecStart=/usr/bin/taskset -c 5-9,15-19 /opt/flare/bin/flare-flash-v37 --config /etc/flare/nano-v32.toml run --rank 1 --rendezvous 192.168.100.10:29640 --gpus 0 --memory-limit -14G --max-concurrency 32 --kv-cache-limit 4194304
+ExecStart=/usr/bin/taskset -c 5-9,15-19 /opt/flare/bin/flare-nano-v34 --config /etc/flare/nano-v32.toml run --rank 1 --rendezvous 192.168.100.10:29640 --gpus 0 --memory-limit -14G --max-concurrency 32 --kv-cache-limit 4194304
 Restart=always
 RestartSec=5
 TimeoutStopSec=60

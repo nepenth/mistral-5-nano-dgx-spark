@@ -1,5 +1,5 @@
 [Unit]
-Description=Hyperflare LLM cluster rank 0 (mistral5-nano-v32 -> spark-llm)
+Description=Hyperflare LLM cluster rank 0 (mistral5-nano-v34 -> spark-llm)
 After=network-online.target nvidia-gpu-clock-cap.service
 Wants=network-online.target nvidia-gpu-clock-cap.service
 StartLimitIntervalSec=300
@@ -16,7 +16,7 @@ Environment=FLARE_ALLOW_GREEDY=1
 Environment=CUDA_DEVICE_MAX_CONNECTIONS=32
 LimitNOFILE=1048576
 LimitMEMLOCK=infinity
-ExecStart=/usr/bin/taskset -c 5-9,15-19 /opt/flare/bin/flare-flash-v37 --config /etc/flare/nano-v32.toml run mistralai/NemoChonk-Nano-95B-A7B-Preview@<EXPORT_TAG_V32> --rank 0 --rendezvous 192.168.100.10:29640 --gpus 0 --host 0.0.0.0 --port 8000 --served-model-name spark-llm --scheduler-policy balanced --memory-limit -14G --max-concurrency 32 --kv-cache-limit 4194304 --tensor-parallel 2
+ExecStart=/usr/bin/taskset -c 5-9,15-19 /opt/flare/bin/flare-nano-v34 --config /etc/flare/nano-v32.toml run mistralai/NemoChonk-Nano-95B-A7B-Preview@<EXPORT_TAG_V34> --rank 0 --rendezvous 192.168.100.10:29640 --gpus 0 --host 0.0.0.0 --port 8000 --served-model-name spark-llm --scheduler-policy balanced --memory-limit -14G --max-concurrency 32 --kv-cache-limit 4194304 --tensor-parallel 2
 Restart=on-failure
 RestartSec=10
 TimeoutStopSec=60
