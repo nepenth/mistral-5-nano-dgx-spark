@@ -4,6 +4,37 @@ All measurements were collected on an isolated, idle **2× NVIDIA DGX Spark / AS
 
 ---
 
+## -3. Recipe v3.6 (`8b41e5f59da2` `#1518/#1504` + `#1521` + `#1516` + `#1509` + `#1407` + `#1490/#1488/#880`)
+
+### Recipe v3.6 Stack & Controlled Core A/B Finding
+
+- **Zero-Re-Export Core Selection (Controlled 2-Way A/B):** Running the exact same `/opt/flare/bin/flare-nano-v36` binary on both a fresh Dec-27 non-CSF TP2 export (`flashinfer 91231b12`, `CUBLAS_WORKSPACE_CONFIG=:4096:8`, `expert_scale_compression: null`) and our proven Dec-24 Recipe v3.2 core proved that the Dec-27 `flashinfer` export kernels regressed SM121 `C=4` aggregate throughput by `-10%` to `-13.6%`:
+
+| Workload (`c1_c4_bench`, identical `flare-nano-v36`) | Dec-27 Non-CSF Core (`91231b12`) | **Recipe v3.6 (Proven Core)** | Delta |
+| :--- | :---: | :---: | :---: |
+| **Code 1k `C=4` agg** | `215.96 tok/s` | **`242.13 tok/s`** | **`+12.1%`** |
+| **Code 8k `C=4` agg** | `206.47 tok/s` | **`233.78 tok/s`** | **`+13.2%`** |
+| **Prose 8k `C=4` agg** | `183.28 tok/s` | **`208.25 tok/s`** | **`+13.6%`** |
+| **Count 1k `C=4` agg** | `438.37 tok/s` | **`455.20 tok/s`** | **`+3.8%`** |
+| **Mixed ITL (`2× 75k` cold prefills)** | `34.1 ms` mean / `209.8 ms` p95 | **`33.4 ms` mean / `207.6 ms` p95** | **`-2.1%`** |
+
+- **Runtime Footprint:** `34.23 GiB` loaded + `13.1 GiB` for `4,194,304` DCP KV tokens (`32,768` pages, `580` shared snapshot slots), **`66 GiB/node` `MemAvailable`** idle, `0 B` swap, `0` Xids.
+- **Gate 1 Functional Checks:** `check_think_off.py` **`8/8 PASS`**, `bench_constrained_json.py` **`24/24` exact** (`T=0.0` `103.34 t/s`, `T=0.6` `107.45 t/s` max `114.29`, Tool `T=0.2` `94.74 t/s`, Think-ON `T=0.6` `96.88 t/s`, Mixed `C=3` `84.71 + 2× 57.29 t/s`).
+
+### Recipe v3.6 Full Isolated Evaluation (`spark-eval-v2` & `tool-eval-bench` Hard Mode)
+
+- **`spark-eval-v2`** (`total_wall_s = 671.37 s`, `speed_suite_wall_s = 71.78 s`):
+  - **`composite_v2`:** **`0.9350`** (**`+0.0257`** vs v3.4's `0.9093`) · **`semantic_judge_v2`:** **`0.9714`** (**`+0.0857`** vs v3.4's `0.8857`) · **`empirical_v2`:** **`0.9194`** (**exact match** to v3.4) · `kl_valid_prompts = 25/25`.
+  - **Lanes:** `tier1_protocol = 1.000`, `tier1_vision = 1.000`, `lane1_longctx = 1.000`, `lane2_structured = 0.9524`, `lane3_multiturn = 1.000`, `lane4_coding = 0.700`, `lane5_ops = 1.000`, `degeneration_clean_rate = 0.9565`.
+  - **`lane6_contention` (`C=4` collision):** **`1.000` PASS** (`37.858 s` wall, `json_max_s = 5.781 s` vs `6.487 s` in v3.4, `0` timeouts/errors).
+  - **Integrated Speed Suite:** `prose 1k/8k C1` `74.65 / 79.66` (`C4`: **`197.71`** [`+23.5%`] / `101.54`), `code 1k/8k C1` `79.68 / 77.32` (`C4`: `188.66` / **`181.72`** [`+41.2%`]), `count 1k C1/C4` `127.12 / 355.79` (**`+20.8%`**), `json C1` **`136.0 t/s`**, `1k TTFT` **`172.3 ms`** (`-12.1%`), `32k/64k prefill` **`6,817.2 / 6,668.1 t/s`**, `warm 64k TTFT` **`78.0 ms`** (`-17.1%`), `mixed ITL p50/p95/p99/max` **`19.64 / 192.25 / 197.49 / 200.06 ms`**.
+- **`tool-eval-bench v3.3.1.dev12` Hard Mode** (`109` scenarios, `seed 42`, `parallel=1`):
+  - **Overall:** **`94 / 100`** (`204 / 218` points, `99` pass / `6` partial / `4` fail, ★★★★★ Excellent) · **Deployability `86 / 100`** (`1.80 s` median turn, `responsiveness 69`) · `12/16` categories at `100%` (`A–J`, `N`, `O`) · Hard Mode (`P`) **`91%`** (`73/80`).
+  - **Stochastic `#1521` RNG Note:** Official `NemoChonk-Nano` declares `sampling_ranges: null`, pinning `temperature=1.0, min_p=0.005`. Because `#1521` mixes `(seed, prompt_tokens)` into the device Philox RNG key to fix concurrent packed-verification skew, `seed=42` draws a different stochastic sample than pre-`#1521` runs (`TC-36`/`TC-43`/`TC-89` improved to `pass`; `TC-33` and `TC-57` both verified `2/2 PASS` on `seed=43`).
+- **Live 1:1 Wall-Clock SSE Capture (`assets/streaming-demo-v36.{svg,png}`):** Prose `171` tok (`74 ms` TTFT, `2.33 s`, **`75.2 t/s`**), Code `220` tok (`77 ms` TTFT, `2.55 s`, **`88.5 t/s`**), Strict `json_schema` `156` tok (`116 ms` TTFT, `1.36 s`, **`124.2 t/s`**).
+
+---
+
 ## -2. Recipe v3.4 (`682c09473` `#1486/#1493/#1502/#1482` + `#1509` + `#1407` + `#1490/#1488/#880`)
 
 ### Recipe v3.4 Stack & Upgrade Notes

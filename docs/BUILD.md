@@ -4,15 +4,15 @@ Complete reproducible instructions to build the **Hyperflare + FlashInfer SM121 
 
 ---
 
-## 1. Upstream Stack & PR Assembly (Recipe v3.4)
+## 1. Upstream Stack & PR Assembly (Recipe v3.6)
 
 | Repository | Base | Merged / Stacked PRs | Notes |
 | :--- | :--- | :--- | :--- |
-| `NVIDIA/hyperflare-inference` | `682c09473` | Merged: `#1486` (VMM demotion & shared-KV eviction), `#1493`+`#1502` (GB10 strided bounce), `#1482` (zero-copy prefix split), `#1364` (multi-rank `grammar_delivery`), `#1264` (`thinking_token_budget`). Cherry-picks: `#1509` (literal control markers in tool args), `#1407` (v2 vision mixed-prefill guard), `#1490` (`AudioFeatureSlot` cache), `#1488` (`SpeechPromptFormat`), `#1190`, `#880` (`reasoning_effort="none"`) | Binary `/opt/flare/bin/flare-nano-v34` (`#1508` intentionally omitted — see [`BENCHMARKS.md`](BENCHMARKS.md)) |
-| `local-inference-lab/flashinfer` | `main` (`a6abb9fe`) | `#703`, `#714`, `#740`, `#616`, `#617` | Submodules `{cccl,cutlass,spdlog}` symlinked under `flashinfer/data/` |
+| `NVIDIA/hyperflare-inference` | `8b41e5f59da2` | Merged: `#1518` (Codex Remote Compaction V2), `#1504` (peer completion poll), `#1486` (VMM demotion & shared-KV eviction), `#1493`+`#1502` (GB10 strided bounce), `#1482` (zero-copy prefix split), `#1364` (multi-rank `grammar_delivery`), `#1264` (`thinking_token_budget`). Cherry-picks: **`#1521`** (independent per-prompt Philox RNG keys in packed MTP verification), **`#1516`** (`MappedHost` `va_guard` 32 MiB alignment), `#1509` (literal control markers in tool args), `#1407` (v2 vision mixed-prefill guard), `#1490` (`AudioFeatureSlot` cache), `#1488` (`SpeechPromptFormat`), `#1190`, `#880` (`reasoning_effort="none"`) | Binary `/opt/flare/bin/flare-nano-v36` (`#1508` intentionally omitted — see [`BENCHMARKS.md`](BENCHMARKS.md)) |
+| `local-inference-lab/flashinfer` | `main` (`a6abb9fe`) | `#703`, `#714`, `#740`, `#616`, `#617` | Proven Dec-24 SM121 kernels (`+12–13.6%` faster at `C=4` than Dec-27 `91231b12`); submodules `{cccl,cutlass,spdlog}` symlinked under `flashinfer/data/` |
 | `local-inference-lab/hyperflare-recipes` | `main` (`99bb1183`) | `#552` (BF12 `lm_head`), `#538` (DCP), `#558` (native think-off), `#632`, `#619`, `#629`, `#630`, `#631`, `#628`, `#543`, `#561` | Local 1-line `return True` in `hyperflare_recipes/components/grammar_delivery.py` to activate merged `#1364` on TP>1 |
 
-Run [`scripts/build-stack.sh`](../scripts/build-stack.sh) on Rank 0, verify `flare_heliopause.roce_abi_version() == 15`, then tar-sync the source tree + `.venv` + `/opt/flare/bin/flare-nano-v34` to Rank 1 so `source_identity()` and runtime binaries are bit-for-bit identical across both hosts.
+Run [`scripts/build-stack.sh`](../scripts/build-stack.sh) on Rank 0, verify `flare_heliopause.roce_abi_version() == 15`, then tar-sync the source tree + `.venv` + `/opt/flare/bin/flare-nano-v36` to Rank 1 so `source_identity()` and runtime binaries are bit-for-bit identical across both hosts.
 
 ---
 
@@ -24,7 +24,7 @@ Download official stock **`mistralai/NemoChonk-Nano-95B-A7B-Preview`** (revision
 
 ## 3. Multi-Host TP2 RoCE Core Export
 
-Use [`scripts/export-core.sh`](../scripts/export-core.sh) (note: upgrading an existing Recipe v3.2 deployment to Recipe v3.4 only requires installing `/opt/flare/bin/flare-nano-v34` — no core re-export is needed):
+Use [`scripts/export-core.sh`](../scripts/export-core.sh) (note: upgrading an existing Recipe v3.2/v3.4 deployment to Recipe v3.6 only requires installing `/opt/flare/bin/flare-nano-v36` — no core re-export is needed; set `CUBLAS_WORKSPACE_CONFIG=:4096:8` if exporting fresh on Linux 7.0 / CUDA 580.196+):
 
 - **Rank 1 (`<WORKER_HOST>`):** joins rendezvous over dual-rail 200GbE CX7 RoCE (`ignition join --rank 1 --rendezvous 192.168.100.10:29640 ...`).
 - **Rank 0 (head):** runs `ignition export nemochonk-nano --ranks 2 --roce-ring --max-concurrency 32 --prefill-chunk-size 4096 --mtp-draft-tokens 7 --speculative-token-capacity 128 --include-no-mtp --lm-head-quantization bf12 --gdp-quantization mxfp8 --draft-head-quantization mxfp8 --packed-prefill --mixed-prefill --autotune-effort default ...`.
@@ -39,7 +39,7 @@ Use [`scripts/export-core.sh`](../scripts/export-core.sh) (note: upgrading an ex
 
 ## 4. Runtime Deployment (FHS `systemd` & Co-Hosting)
 
-1. Install `/opt/flare/bin/flare-nano-v34` (`0755 root:flare`) on both nodes.
+1. Install `/opt/flare/bin/flare-nano-v36` (`0755 root:flare`) on both nodes.
 2. Install [`systemd/flare-cluster.service`](../systemd/flare-cluster.service) (Rank 0) and [`systemd/flare-rank1.service`](../systemd/flare-rank1.service) (Rank 1), or drop [`profiles/mistral5-nano-flare.conf`](../profiles/mistral5-nano-flare.conf) into `/etc/llm-switch/profiles/` and manage switching with [`nepenth/llm-switch`](https://github.com/nepenth/llm-switch) (`llm-switch validate mistral5-nano-flare`, `llm-switch switch mistral5-nano-flare`, or `llm-switch adopt mistral5-nano-flare`). Setting `COHOSTED_SERVICES=1` pauses co-hosted voice units during startup and resumes them automatically once `:8000` is ready.
 3. **Required Rank 0 Flag:** Always pass `--tensor-parallel 2` on Rank 0 when launching a TP2 core with `--gpus 0`.
 4. **Memory Budget (DCP `#538`):**
