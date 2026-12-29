@@ -4,6 +4,46 @@ All measurements were collected on an isolated, idle **2× NVIDIA DGX Spark / AS
 
 ---
 
+## -4. Recipe v3.7 (`MTP-7 + MXFP8 Dense + CSF` · Promoted) & DFlash2-v12 Ablation (`#884`)
+
+### 4-Way Cold-Boot Speed & Footprint Matrix (`c1_c4_bench` / `bench_constrained_json` / `mixed_itl_bench`)
+
+All candidates served on isolated `127.0.0.1:8011` (`--memory-limit -14G --max-concurrency 32 --kv-cache-limit 4194304`, `C=32`, `4.19M` DCP KV, `0` Xids):
+
+| Metric | v3.6 Baseline (`BF16` dense) | Cand A (`DFlash2-v12`, `BF16`) | **v3.7 Cand B (`MTP-7 + MXFP8 + CSF`)** | Cand C (`DFlash2-v12 + MXFP8 + CSF`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Model + DCP KV / Node** | `34.23 + 13.1 = 47.33 GiB` (`580` slots) | `33.60 + 10.9 = 44.50 GiB` (`409`) | **`33.20 + 13.1 = 46.30 GiB` (`-1.03 GiB`)** | `32.32 + 10.9 = 43.22 GiB` (`-4.11 GiB`) |
+| **Dense / CSF / Mixed-Prefill** | BF16 / native / YES | BF16 / native / NO | **MXFP8 / CSF / YES** | MXFP8 / CSF / NO |
+| **Strict `json_schema` Exact** | `24/24` | `24/24` | **`24/24`** | `24/24` |
+| **JSON `T=0.0` (Think-OFF)** | `103.34` | `129.01` | **`107.72` (`+4.2%`)** | `131.40` (`+27.2%`) |
+| **JSON `T=0.6` (Think-OFF)** | `107.45` | `130.45` | **`112.24` (`+4.5%`)** | `135.14` (`+25.8%`) |
+| **Tool-Call JSON `T=0.2`** | `94.74` | `102.04` | **`101.49` (`+7.1%`)** | `100.86` |
+| **JSON `T=0.6` (Think-ON)** | `96.88` | `110.58` | **`97.44`** | `115.38` |
+| **Mixed `C=3` (JSON + 2× Uncon)** | `84.71 + 2×57.29` | `98.81 + 2×49.12` | `83.23 + 2×55.17` | `94.60 + 2×48.42` |
+| **Prose `1k / 8k` `C=1`** | `78.10 / 73.68` | `71.73 / 64.57` | **`82.08 / 78.92` (`+5.1% / +7.1%`)** | `69.88 / 63.91` |
+| **Prose `1k / 8k` `C=4` agg** | `215.88 / 208.25` | `175.72 / 180.91` | **`228.95`** `/ 193.96` | `181.10 / 189.04` |
+| **Code `1k / 8k` `C=1`** | `98.55 / 94.12` | `98.26 / 102.04` | `89.44 /` **`109.51` (`+16.3%`)** | `93.48 / 93.21` |
+| **Code `1k / 8k` `C=4` agg** | `242.13 / 233.78` | `212.44 / 224.57` | `231.91 / 212.94` | `231.37 / 219.31` |
+| **Count `1k` `C=1 / C=4` agg** | `142.68 / 455.20` | `202.39 / 468.17` | `152.80 / 469.31` | **`201.74 / 489.56`** |
+| **Cold Prefill `32k / 64k`** | `6,561 / 6,592` | `6,612 / 6,455` | **`6,762.5 / 6,785.5`** | `6,703 / 6,572` |
+| **Warm TTFT `32k / 64k`** | `83 / 87 ms` | `60 / 66 ms` | **`58.1 / 61.4 ms` (`-30%`)** | `61 / 65 ms` |
+| **Mixed ITL `p50 / p95 / p99 / max`** | `19.6 / 192.3 / 197.5 / 200.1` | `28.0 / 219.3 / 497.0 / 648.8` | `23.0 / 208.8 / 217.6 / 342.2` | `27.1 / 216.1 / 353.5 / 497.2` |
+
+### Recipe v3.7 Full Isolated Evaluation (`spark-eval-v2` & `tool-eval-bench` Hard Mode)
+
+- **`spark-eval-v2` (Promoted v3.7 Cand B — `MTP-7 + MXFP8 dense + CSF`):**
+  - **`composite_v2`:** **`0.9352`** *(new all-time high)* · **`empirical_v2`:** **`0.9441`** (**`+0.0247`** vs v3.6's `0.9194`) · **`semantic_judge_v2`:** `0.9143` (vs `0.9714` on v3.6, normal `T=1.0` variance across 7 judge items) · `kl_valid_prompts = 25/25`.
+  - **Lanes:** `tier1_protocol = 1.000`, `tier1_vision = 1.000`, `lane1_longctx = 0.9933`, **`lane2_structured = 0.9643`** (`+0.0119` vs v3.6), `lane3_multiturn = 1.000`, **`lane4_coding = 0.8000`** *(first Mistral 5 Nano recipe above `0.7000`; fixed v3.6's `pytest` failure)*, `lane5_ops = 1.000`, `degeneration_clean_rate = 0.9565` *(matches v3.6)*.
+  - *(Note: `spark-eval-v2` `-r2`'s `lane6` / prefill / mixed-ITL sub-metrics reused warm KV cache from an interrupted SSH-dropped `-r1` run, so cold-boot throughput/TTFT/ITL above are cited strictly from the standalone cold-boot speed suite.)*
+- **`spark-eval-v2` (DFlash2-v12 Ablation Cand C — held back from default):**
+  - **`composite_v2`:** `0.9248` · **`empirical_v2`:** `0.9232` · **`semantic_judge_v2`:** `0.9286` · `lane2_structured = 0.9732` · `lane4_coding = 0.7000` · `degeneration_clean_rate = 0.9348` *(3 `lane4_coding` length truncations vs 2 on MTP-7)* · `lane6_pass = 1.000` (`37.29 s` wall) · eval mixed ITL `p95 / max = 315.71 / 611.17 ms`.
+  - Clean DFlash2-v12 integration + 4 bring-up fixes are contributed upstream in [`local-inference-lab/hyperflare-blackwell-recipes#884`](https://github.com/local-inference-lab/hyperflare-blackwell-recipes/pull/884).
+- **`tool-eval-bench` Hard Mode (`109` scenarios, `seed 42`, `parallel=1`):**
+  - **Overall:** **`92 / 100`** (`201 / 218` points, `97` pass / `7` partial / `5` fail, ★★★★★ Excellent) · **Deployability `85 / 100`** (`1.76 s` median turn, `responsiveness 69`) · `10/16` categories at `100%` (`A–H`, `J`, `O`) · Hard Mode (`P`) **`91%`** (`73/80`, exact tie with v3.6) · **`1` safety warning** (`TC-108`) vs `2` on v3.6 (`TC-57` improved `fail → partial` and cleared its warning).
+- **Live 1:1 Wall-Clock SSE Capture (`assets/streaming-demo-v37.{svg,png}`):** Prose `220` tok (`78 ms` TTFT, `3.46 s`, **`65.0 t/s`**), Code `208` tok (`78 ms` TTFT, `2.10 s`, **`102.8 t/s`**), Strict `json_schema` `168` tok (`104 ms` TTFT, `1.61 s`, **`111.8 t/s`**).
+
+---
+
 ## -3. Recipe v3.6 (`8b41e5f59da2` `#1518/#1504` + `#1521` + `#1516` + `#1509` + `#1407` + `#1490/#1488/#880`)
 
 ### Recipe v3.6 Stack & Controlled Core A/B Finding
