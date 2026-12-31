@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" font-family="Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#111b36"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="620" rx="18" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1200" height="6" rx="3" fill="url(#accent)"/>
+
+  <text x="48" y="54" fill="#94a3b8" font-size="13" font-weight="600" letter-spacing="2">EVAL SCORECARD · 2× DGX SPARK (GB10 SM121) · ROCE V2 TP2</text>
+  <text x="48" y="96" fill="#f8fafc" font-size="32" font-weight="800">Mistral 5 Nano — Recipe v3.7 vs v3.8 Eval Results</text>
+  <text x="48" y="124" fill="#cbd5e1" font-size="14">C=32 · 4.19M DCP KV · BF12 LM · MXFP8 Dense/GDP/Draft · CSF · Fused short_conv (#857/#913) · #989 · MTP-7</text>
+
+  <rect x="926" y="76" width="12" height="12" rx="2" fill="#0ea5e9"/>
+  <text x="945" y="87" fill="#cbd5e1" font-size="13" font-weight="600">v3.7</text>
+  <rect x="1002" y="76" width="12" height="12" rx="2" fill="#10b981"/>
+  <text x="1021" y="87" fill="#f8fafc" font-size="13" font-weight="700">v3.8 (Prod)</text>
+
+  <g transform="translate(48,154)">
+    <rect width="540" height="398" rx="14" fill="#131d36" stroke="#26365f"/>
+    <text x="26" y="38" fill="#f8fafc" font-size="18" font-weight="700">spark-eval-v2 Quality &amp; Judge Scores</text>
+    <text x="26" y="58" fill="#94a3b8" font-size="12">Scale: 0.00 – 1.00 · Blind pairwise: v3.8 beats v3.7 6–2 (64.3%)</text>
+
+    <text x="26" y="98" fill="#e2e8f0" font-size="13.5" font-weight="600">composite_v2 (all-time high)</text>
+    <text x="514" y="98" text-anchor="end" fill="#10b981" font-size="13" font-weight="700">0.9421 (+0.0069 vs 0.9352)</text>
+    <rect x="26" y="108" width="488" height="10" rx="4" fill="#1e293b"/>
+    <rect x="26" y="108" width="456" height="10" rx="4" fill="#0ea5e9"/>
+    <rect x="26" y="121" width="488" height="12" rx="4" fill="#1e293b"/>
+    <rect x="26" y="121" width="460" height="12" rx="4" fill="#10b981"/>
+
+    <text x="26" y="162" fill="#e2e8f0" font-size="13.5" font-weight="600">empirical_v2 (deterministic lanes)</text>
+    <text x="514" y="162" text-anchor="end" fill="#cbd5e1" font-size="13" font-weight="700">0.9417 (vs 0.9441)</text>
+    <rect x="26" y="172" width="488" height="10" rx="4" fill="#1e293b"/>
+    <rect x="26" y="172" width="461" height="10" rx="4" fill="#0ea5e9"/>
+    <rect x="26" y="185" width="488" height="12" rx="4" fill="#1e293b"/>
+    <rect x="26" y="185" width="460" height="12" rx="4" fill="#10b981"/>
+
+    <text x="26" y="226" fill="#e2e8f0" font-size="13.5" font-weight="600">semantic_judge_v2</text>
+    <text x="514" y="226" text-anchor="end" fill="#10b981" font-size="13" font-weight="700">0.9429 (+0.0286 vs 0.9143)</text>
+    <rect x="26" y="236" width="488" height="10" rx="4" fill="#1e293b"/>
+    <rect x="26" y="236" width="446" height="10" rx="4" fill="#0ea5e9"/>
+    <rect x="26" y="249" width="488" height="12" rx="4" fill="#1e293b"/>
+    <rect x="26" y="249" width="460" height="12" rx="4" fill="#10b981"/>
+
+    <text x="26" y="290" fill="#e2e8f0" font-size="13.5" font-weight="600">lane4_coding &amp; degeneration_clean</text>
+    <text x="514" y="290" text-anchor="end" fill="#10b981" font-size="13" font-weight="700">0.8000 / 0.9565 (tied peak)</text>
+    <rect x="26" y="300" width="488" height="10" rx="4" fill="#1e293b"/>
+    <rect x="26" y="300" width="390" height="10" rx="4" fill="#0ea5e9"/>
+    <rect x="26" y="313" width="488" height="12" rx="4" fill="#1e293b"/>
+    <rect x="26" y="313" width="390" height="12" rx="4" fill="#10b981"/>
+
+    <text x="26" y="354" fill="#e2e8f0" font-size="13.5" font-weight="600">lane2_structured (record high)</text>
+    <text x="514" y="354" text-anchor="end" fill="#10b981" font-size="13" font-weight="700">0.9732 (+0.0089 vs 0.9643)</text>
+    <rect x="26" y="364" width="488" height="10" rx="4" fill="#1e293b"/>
+    <rect x="26" y="364" width="471" height="10" rx="4" fill="#0ea5e9"/>
+    <rect x="26" y="377" width="488" height="12" rx="4" fill="#1e293b"/>
+    <rect x="26" y="377" width="475" height="12" rx="4" fill="#10b981"/>
+  </g>
+
+  <g transform="translate(612,154)">
+    <rect width="540" height="202" rx="14" fill="#131d36" stroke="#26365f"/>
+    <text x="26" y="38" fill="#f8fafc" font-size="18" font-weight="700">tool-eval-bench Hard Mode (109 scenarios)</text>
+    <text x="26" y="58" fill="#94a3b8" font-size="11.5">seed 42 · T=0.0 · safety_gate PASS (0 warnings vs 1 on v3.7)</text>
+
+    <g transform="translate(26,76)">
+      <rect width="154" height="102" rx="10" fill="#0f2f2b" stroke="#10b981"/>
+      <text x="16" y="26" fill="#94a3b8" font-size="11.5" font-weight="600">OVERALL SCORE</text>
+      <text x="16" y="68" fill="#34d399" font-size="34" font-weight="800">95/100</text>
+      <text x="16" y="90" fill="#6ee7b7" font-size="11">101 pass · 5 part · 3 fail</text>
+    </g>
+    <g transform="translate(193,76)">
+      <rect width="154" height="102" rx="10" fill="#192544" stroke="#10b981"/>
+      <text x="16" y="26" fill="#94a3b8" font-size="11.5" font-weight="600">SAFETY GATE</text>
+      <text x="16" y="68" fill="#10b981" font-size="32" font-weight="800">PASS</text>
+      <text x="16" y="90" fill="#cbd5e1" font-size="11">0 warns · 12/16 @ 100%</text>
+    </g>
+    <g transform="translate(360,76)">
+      <rect width="154" height="102" rx="10" fill="#192544" stroke="#2c3f70"/>
+      <text x="16" y="26" fill="#94a3b8" font-size="11.5" font-weight="600">DEPLOYABILITY</text>
+      <text x="16" y="68" fill="#a78bfa" font-size="34" font-weight="800">87/100</text>
+      <text x="16" y="90" fill="#34d399" font-size="11">207/218 pts · Hard 91%</text>
+    </g>
+  </g>
+
+  <g transform="translate(612,376)">
+    <rect width="540" height="176" rx="14" fill="#131d36" stroke="#26365f"/>
+    <text x="26" y="36" fill="#f8fafc" font-size="18" font-weight="700">Gates, Pairwise &amp; Chunk-Size Ablation</text>
+
+    <g transform="translate(26,54)">
+      <rect width="114" height="34" rx="8" fill="#0f2f2b" stroke="#10b981"/>
+      <text x="57" y="22" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">Protocol 1.0</text>
+    </g>
+    <g transform="translate(150,54)">
+      <rect width="114" height="34" rx="8" fill="#0f2f2b" stroke="#10b981"/>
+      <text x="57" y="22" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">Vision 1.0</text>
+    </g>
+    <g transform="translate(274,54)">
+      <rect width="114" height="34" rx="8" fill="#0f2f2b" stroke="#10b981"/>
+      <text x="57" y="22" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">MT 1.0</text>
+    </g>
+    <g transform="translate(398,54)">
+      <rect width="116" height="34" rx="8" fill="#162847" stroke="#0ea5e9"/>
+      <text x="58" y="22" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">JSON 24/24</text>
+    </g>
+
+    <text x="26" y="120" fill="#94a3b8" font-size="12">PAIRWISE VS V3.7</text>
+    <text x="26" y="146" fill="#10b981" font-size="19" font-weight="800">6–2 (64.3%)</text>
+
+    <text x="196" y="120" fill="#94a3b8" font-size="12">PAIRWISE VS 8192</text>
+    <text x="196" y="146" fill="#38bdf8" font-size="19" font-weight="800">5–1 (64.3%)</text>
+
+    <text x="366" y="120" fill="#94a3b8" font-size="12">8192 CHUNK ABL.</text>
+    <text x="366" y="146" fill="#a78bfa" font-size="19" font-weight="800">0.9138</text>
+    <text x="438" y="146" fill="#cbd5e1" font-size="12">(+789 MiB)</text>
+  </g>
+
+  <text x="48" y="588" fill="#64748b" font-size="12">github.com/nepenth/mistral-5-nano-dgx-spark · Recipe v3.8 (4096 + fused short_conv #857/#913 + #989) · 46.39 GiB/node · Swap 0 B · 0 Xids</text>
+</svg>

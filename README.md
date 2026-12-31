@@ -1,25 +1,25 @@
 <div align="center">
 
-<img src="assets/speed-card-v37.png" alt="Mistral 5 Nano (Recipe v3.7) on 2x DGX Spark — Real-World Speeds" width="100%" />
+<img src="assets/speed-card-v38.png" alt="Mistral 5 Nano (Recipe v3.8) on 2x DGX Spark — Real-World Speeds" width="100%" />
 
 <br />
 
 [![Hardware](https://img.shields.io/badge/Hardware-2%C3%97%20DGX%20Spark%20%2F%20GB10%20SM121-0ea5e9?style=for-the-badge&logo=nvidia&logoColor=white)](#architecture--128-gib-memory-budget)
-[![Weights](https://img.shields.io/badge/Target%20Weights-Stock%20MXFP4%2FMXFP8%20%2B%20BF12%20LM%20%2B%20CSF-10b981?style=for-the-badge)](#what-makes-recipe-v37-tick)
-[![Drafter](https://img.shields.io/badge/Speculation-MXFP8%20Depth--7%20MTP%20%2B%2030L%20Pixtral%20Vision-8b5cf6?style=for-the-badge)](#how-fast-is-it-in-practice)
+[![Weights](https://img.shields.io/badge/Target%20Weights-Stock%20MXFP4%2FMXFP8%20%2B%20BF12%20LM%20%2B%20CSF-10b981?style=for-the-badge)](#what-makes-recipe-v38-tick)
+[![Drafter](https://img.shields.io/badge/Speculation-MXFP8%20Depth--7%20MTP%20%2B%20Fused%20short__conv-8b5cf6?style=for-the-badge)](#how-fast-is-it-in-practice)
 [![Context](https://img.shields.io/badge/Context-1M%20Window%20%C2%B7%204.19M%20DCP%20KV%20%C2%B7%20C%3D32-06b6d4?style=for-the-badge)](#architecture--128-gib-memory-budget)
-[![Setup](https://img.shields.io/badge/Setup-Recipe%20v3.7%20%C2%B7%20SM121%20TP2-0ea5e9?style=for-the-badge)](#hardware--model-compatibility)
+[![Setup](https://img.shields.io/badge/Setup-Recipe%20v3.8%20%C2%B7%20SM121%20TP2-0ea5e9?style=for-the-badge)](#hardware--model-compatibility)
 [![License](https://img.shields.io/badge/License-MIT-334155?style=for-the-badge)](LICENSE)
 
 <p align="center">
-  <strong>Production Hyperflare Recipe v3.7 (TP2 RoCEv2 · Decode Context Parallelism · MXFP8 Dense + CSF Expert Scales · Async Multi-Rank Grammar <code>#1364</code> · Independent Packed Verification RNG <code>#1521</code> · Codex Remote Compaction V2 <code>#1518</code> · Peer Completion Poll <code>#1504</code> · MappedHost 32 MiB Alignment <code>#1516</code> · Literal Tool Markers <code>#1509</code>) for official stock <code>mistralai/NemoChonk-Nano-95B-A7B-Preview</code> on dual NVIDIA DGX Spark / ASUS Ascent GX10 (GB10 SM121) clusters over dual-rail 200GbE ConnectX-7 RoCEv2.</strong><br />
-  <strong>0.9352</strong> <code>spark-eval-v2</code> composite (new high · <strong>0.9441</strong> empirical <strong>+0.0247</strong> vs v3.6 · <strong>0.8000</strong> <code>lane4_coding</code> first time &gt;0.70 · <strong>0.9643</strong> structured · <strong>0.9565</strong> degen clean · <strong>0.9143</strong> judge) · <strong>92/100</strong> (<code>201/218</code>, <code>10/16</code> categories at <code>100%</code>, <strong>91% Hard Mode</strong>, <code>85/100</code> deployability, <code>1</code> safety warning vs <code>2</code> on v3.6) on 109-scenario <code>tool-eval-bench</code> Hard Mode · <strong>82.1 / 78.9 tok/s</strong> Prose 1k/8k C=1 · <strong>109.5 tok/s</strong> Code 8k C=1 · <strong>229.0 / 231.9 / 469.3 tok/s</strong> C=4 Prose/Code/Count · <strong>107.7 / 112.2 tok/s</strong> strict JSON (<code>24/24</code> exact) · <strong>6,762 / 6,785 tok/s</strong> 32k/64k cold prefill · <strong>58 / 61 ms</strong> warm 32k/64k TTFT (<code>-30%</code> vs v3.6 bench) · <strong>33.20 GiB</strong> model + <strong>13.1 GiB</strong> DCP KV (<strong>46.30 GiB/node</strong>, <code>-1.03 GiB</code> vs v3.6).
+  <strong>Production Hyperflare Recipe v3.8 (TP2 RoCEv2 · Decode Context Parallelism · MXFP8 Dense + CSF Expert Scales · Fused 4-tap <code>short_conv</code> in <code>gdp_prefill</code> <code>#857</code>/<code>#913</code> · SM121 Single-Wave DSMEM Router Top-K <code>#989</code> · High-Priority CUDA Streams <code>#1649</code> · Async Multi-Rank Grammar <code>#1364</code>) for official stock <code>mistralai/NemoChonk-Nano-95B-A7B-Preview</code> on dual NVIDIA DGX Spark / ASUS Ascent GX10 (GB10 SM121) clusters over dual-rail 200GbE ConnectX-7 RoCEv2.</strong><br />
+  <strong>0.9421</strong> <code>spark-eval-v2</code> composite (<strong>all-time high</strong> · <strong>0.9429</strong> judge <strong>+0.0286</strong> vs v3.7 · <strong>0.9732</strong> structured record · <strong>0.9417</strong> empirical · <strong>0.8000</strong> <code>lane4_coding</code> · <strong>0.9565</strong> degen clean) · <strong>6–2 vs v3.7 (64.3%)</strong> blind order-swapped pairwise · <strong>95/100</strong> (<code>207/218</code>, <strong><code>12/16</code> @ <code>100%</code></strong>, <strong><code>safety_gate: PASS</code> / <code>0</code> warnings</strong>, <code>87/100</code> deployability) on 109-scenario <code>tool-eval-bench</code> Hard Mode · <strong>356.3 tok/s</strong> <code>C=8</code> default (<strong>260.1 tok/s</strong> think-off) · <strong>241.0 / 492.5 tok/s</strong> <code>C=4</code> Code/Count · <strong>6,850 / 6,878 tok/s</strong> 32k/64k cold prefill · <strong>57 / 64 ms</strong> warm 32k/64k TTFT · <strong>46.39 GiB/node</strong> total GPU footprint (<strong>-85 MiB</strong> vs v3.7, <strong>-789 MiB</strong> vs 8192 chunk ablation).
 </p>
 
 [Live Streaming](#-real-time-streaming-speed-11-wall-clock-capture) ·
 [Tool-Eval-Bench](#-tool-eval-bench-109-scenarios--hard-mode) ·
 [How Fast In Practice](#-how-fast-is-it-in-practice) ·
-[Quality & Collision](#-multi-lane-quality--lane-6-production-collision) ·
+[Quality & Pairwise](#-multi-lane-quality--blind-pairwise) ·
 [Architecture & Memory](#-architecture--128-gib-memory-budget) ·
 [Quick Start](#-quick-start) ·
 [Upstream PRs](#-upstream-contributions--pr-ledger) ·
@@ -31,26 +31,25 @@
 
 ## 🎬 Real-Time Streaming Speed (1:1 Wall-Clock Capture)
 
-Captured directly from unmodified SSE timestamps on an idle 2× DGX Spark cluster running **Recipe v3.7** (`enable_thinking=false`, **1:1 real-time playback** — Prose **`65.0 tok/s`** / `78 ms` TTFT, Code **`102.8 tok/s`** / `78 ms` TTFT, Strict `json_schema` **`111.8 tok/s`** / `104 ms` TTFT):
+Captured directly from unmodified SSE timestamps on an idle 2× DGX Spark cluster running **Recipe v3.8** (`enable_thinking=false`, **1:1 real-time playback**):
 
 <p align="center">
-  <img src="assets/streaming-demo-v37.svg" alt="Real-time 1:1 wall-clock SSE streaming speed capture for Mistral 5 Nano Recipe v3.7 (Prose 65.0, Code 102.8, Strict JSON 111.8 tok/s)" width="100%" />
+  <img src="assets/streaming-demo-v38.svg" alt="Real-time 1:1 wall-clock SSE streaming speed capture for Mistral 5 Nano Recipe v3.8" width="100%" />
 </p>
 
 ---
 
 ## 🧪 `tool-eval-bench` (109 Scenarios · Hard Mode)
 
-Verified on an isolated, idle 2× DGX Spark cluster running unmodified official stock [`mistralai/NemoChonk-Nano-95B-A7B-Preview`](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) on **Recipe v3.7** (`seed 42`, `parallel=1`, `0` wire/parser/timeout errors):
+Verified on an isolated, idle 2× DGX Spark cluster running unmodified official stock [`mistralai/NemoChonk-Nano-95B-A7B-Preview`](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) on **Recipe v3.8** (`seed 42`, `temperature=0.0`, `parallel=1`, `0` wire/parser/timeout errors):
 
 <p align="center">
-  <img src="assets/tool-eval-bench-v37.png" alt="tool-eval-bench 109-scenario Hard Mode results card for Mistral 5 Nano Recipe v3.7 on 2x DGX Spark (92/100, Hard Mode 91%, composite_v2 0.9352, empirical 0.9441)" width="100%" />
+  <img src="assets/tool-eval-bench-v38.png" alt="tool-eval-bench 109-scenario Hard Mode results card for Mistral 5 Nano Recipe v3.8 on 2x DGX Spark (95/100, safety_gate PASS, 12/16 @ 100%, composite_v2 0.9421)" width="100%" />
 </p>
 
-- **Tool Calling (`109` scenarios, A–P incl. 40 Hard Mode):** **`92/100`** overall (**`201/218` points**, **`97` pass / `7` partial / `5` fail**, ★★★★★ Excellent, **Deployability `85/100`**, **Responsiveness `69`** @ **`1.76 s`** median turn, **`1` safety warning** on `TC-108` vs `2` on v3.6).
-- **`10` of `16` categories at `100%`:** Categories **A–H**, **J**, and **O** all hit `100%` (`I` `90%`, `L` `88%`, `M`/`N` `83%`, `K` `81%`).
-- **Hard Mode (`P`, `40` scenarios):** **`91%`** (`73/80`, `36` pass / `1` partial / `3` fail — exact match to v3.6's Hard Mode percentage).
-- **Sampling Note:** Because official `NemoChonk-Nano` pins `sampling_ranges: null` (`temperature=1.0`, `min_p=0.005`), individual borderline scenarios shift across runs under `#1521`'s per-prompt Philox RNG hash (`TC-57` improved from `fail` → `partial` and dropped its safety warning vs v3.6).
+- **Tool Calling (`109` scenarios, A–P incl. 40 Hard Mode):** **`95/100`** overall (**`207/218` points**, **`101` pass / `5` partial / `3` fail**, ★★★★★ Excellent, **Deployability `87/100`**, **Responsiveness `68`** @ **`1.79 s`** median turn, **`safety_gate: PASS` with `0` warnings** — down from `1` on v3.7 and `2` on v3.6).
+- **`12` of `16` categories at `100%`:** Categories **A–J**, **N**, and **O** all hit `100%` (**I** improved `90% → 100%`, **K** `81% → 92%`, **N** `83% → 100%`, **L** `88%`, **M** `83%`, **P** Hard Mode `91%`).
+- **Lowest token footprint:** **`679,465`** total tokens vs `686,471` (v3.7) and `711,804` (`8192` ablation).
 
 ---
 
@@ -60,54 +59,53 @@ Verified on an isolated, idle 2× DGX Spark cluster running unmodified official 
   <img src="assets/throughput-sweep.svg" alt="Throughput scaling across C=1..4 Prose/Code, Strict JSON, and 32k/64k cold prefill on 2x GB10 SM121" width="100%" />
 </p>
 
-| Real-World Workload | **Recipe v3.7** (`MTP-7 + MXFP8 + CSF`) | Recipe v3.6 (`BF16 dense`) | DFlash2-v12 Ablation (`MXFP8 + CSF`) | v3.7 vs v3.6 |
-| :--- | :---: | :---: | :---: | :---: |
-| **Model + DCP KV / Node** | **`33.20 + 13.1 = 46.30 GiB`** (`580` slots) | `34.23 + 13.1 = 47.33 GiB` (`580`) | `32.32 + 10.9 = 43.22 GiB` (`409`) | **`-1.03 GiB/node`** |
-| **Coding (`1k` / `8k`, `C=1`)** | `89.44` / **`109.51 tok/s`** | **`98.55`** / `94.12 tok/s` | `93.48` / `93.21 tok/s` | **`+16.3%` on 8k C=1** |
-| **Coding (`1k` / `8k`, `C=4` agg)** | `231.91` / `212.94 tok/s` | **`242.13` / `233.78 tok/s`** | `231.37` / `219.31 tok/s` | `-4.2%` / `-8.9%` |
-| **Prose (`1k` / `8k`, `C=1`)** | **`82.08` / `78.92 tok/s`** | `78.10` / `73.68 tok/s` | `69.88` / `63.91 tok/s` | **`+5.1%` / `+7.1%`** |
-| **Prose (`1k` / `8k`, `C=4` agg)** | **`228.95`** / `193.96 tok/s` | `215.88` / **`208.25 tok/s`** | `181.10` / `189.04 tok/s` | **`+6.1%` on 1k C=4** |
-| **Count burst (`1k`, `C=1` / `C=4` agg)** | `152.80` / `469.31 tok/s` | `142.68` / `455.20 tok/s` | **`201.74` / `489.56 tok/s`** | **`+7.1%` / `+3.1%`** |
-| **Strict `json_schema` (`T=0.0 / T=0.6`, `24/24`)** | `107.72 / 112.24 tok/s` | `103.34 / 107.45 tok/s` | **`131.40 / 135.14 tok/s`** | **`+4.2%` / `+4.5%`** |
-| **Strict JSON Tool `T=0.2` / Think-ON `T=0.6`** | **`101.49`** / `97.44 tok/s` (`24/24`) | `94.74` / `96.88 tok/s` (`24/24`) | `100.86` / **`115.38 tok/s`** (`24/24`) | **`+7.1%` Tool JSON** |
-| **Mixed `C=3` (1 JSON + 2 unconstrained)** | `83.23` + `2× 55.17 tok/s` | `84.71` + **`2× 57.29 tok/s`** | **`94.60`** + `2× 48.42 tok/s` | `~Parity` |
-| **32k / 64k Cold Prefill (bench)** | **`6,762` / `6,785 tok/s`** | `6,561` / `6,592 tok/s` | `6,703` / `6,572 tok/s` | **`+3.1%` / `+2.9%`** |
-| **32k / 64k Warm Prefix TTFT (bench)** | **`58.1` / `61.4 ms`** | `83` / `87 ms` | `61` / `65 ms` | **`-30.0%` / `-29.4%`** |
-| **Mixed ITL (bench p50 / p95 / p99 / max)** | `23.0 / 208.8 / 217.6 / 342.2 ms` | **`19.6 / 192.3 / 197.5 / 200.1 ms`** | `27.1 / 216.1 / 353.5 / 497.2 ms` | `MTP beats DFlash2` |
+| Real-World Workload | **Recipe v3.8** (`4096 + #857/#913 + #989`) | v3.8b Ablation (`8192` chunk) | Recipe v3.7 (`4096`, pre-`#913`) |
+| :--- | :---: | :---: | :---: |
+| **GPU Footprint (`nvidia-smi` / Node)** | **`46,391 MiB`** (`-85 MiB` vs v3.7) | `47,180 MiB` (`+704 MiB`) | `46,476 MiB` |
+| **Worker Free RAM (w/ full voice stack)** | **`6.6 GiB`** (`Swap: 0B`) | `5.5–5.7 GiB` (`Swap: 0B`) | `6.2 GiB` (`Swap: 0B`) |
+| **Coding (`1k` / `8k`, `C=1`)** | **`96.08`** / `86.58 tok/s` | `114.53` / `105.19 tok/s` | `89.44` / **`109.51 tok/s`** |
+| **Coding (`1k` / `8k`, `C=4` agg)** | **`240.99`** / `211.98 tok/s` | `234.23` / `256.97 tok/s` | `231.91` / `212.94 tok/s` |
+| **Prose (`1k` / `8k`, `C=1`)** | `79.02` / `74.89 tok/s` | **`85.10`** / `76.87 tok/s` | `82.08` / **`78.92 tok/s`** |
+| **Prose (`1k` / `8k`, `C=4` agg)** | `212.46` / **`195.57 tok/s`** | `228.91` / `209.99 tok/s` | **`228.95`** / `193.96 tok/s` |
+| **Count burst (`1k`, `C=1` / `C=4` agg)** | `151.62` / **`492.54 tok/s`** | **`157.00` / `495.85 tok/s`** | `152.80` / `469.31 tok/s` |
+| **`C=8` concurrent decode (`8×300` tok)** | **`260.1`** (off) / **`356.3 tok/s`** (def.) | `245.3` / `342.3 tok/s` | `~248 tok/s` (off) |
+| **Strict `json_schema` (`T=0.0 / T=0.6`, `24/24`)** | `106.05 / 107.56 tok/s` | **`111.09 / 108.37 tok/s`** | `107.72 / 112.24 tok/s` |
+| **32k / 64k Cold Prefill (`c1_c4` / `eval`)** | `6,841 / 6,765` · **`6,850 / 6,878 tok/s`** | **`6,891 / 7,131`** · **`7,244 / 7,289`** | `6,762 / 6,785 tok/s` |
+| **32k / 64k Warm Prefix TTFT (`c1_c4`)** | **`57 / 64 ms`** | `78 / 84 ms` | `58 / 61 ms` |
+| **Mixed ITL (`75k` cold, p50 / p95 / max)** | **`23.2 / 203.2 / 216.8 ms`** (`mean 32.3`) | `19.6 / 202.9 / 345.8 ms` (`mean 38.2`) | `23.0 / 208.8 / 342.2 ms` |
+| **Eval Mixed ITL p95 (`spark-eval-v2`)** | **`112.31 ms`** (`-42.2%` vs 8192) | `194.36 ms` | *(warm cache in run)* |
+| **Co-Hosted Voice Test B (`>50 ms` ITL)** | **`23.4%`** (`RTF 0.779`, `0.0000%` clip) | `46.0%` (`RTF 0.818`, `0.0000%` clip) | — |
 
-### Serving Profile Choice (Recipe v3.7 Default)
+### Serving Profile Choice (Recipe v3.8 Default)
 
-| Profile | Core & Binary Config | Strict `json_schema` C1 | Free RAM / Node (`4.19M` KV) | Recommended Use |
+| Profile | Core & Binary Config | `tool-eval-bench` | Free RAM / Node (`4.19M` KV) | Recommended Use |
 | :--- | :--- | :---: | :---: | :--- |
-| **`mistral5-nano-flare`** *(Recipe v3.7 default)* | Fresh `BF12` `lm_head` + `MXFP8` dense/GDP/draft + `CSF` expert scales + `MTP-7` + `--packed/--mixed-prefill` + async grammar `#1364` on `flare-nano-v37` | **`107.7–112.2 tok/s`** (`24/24` exact) | **`66–67 GiB/node`** (`C=32`, `-1.03 GiB` model) | **24/7 production default**: new high **`0.9352`** `composite_v2` (**`0.9441`** empirical, **`0.8000`** coding), **`-30%`** warm TTFT, **`+16.3%`** Code 8k `C=1`, `1` TEB safety warning (vs `2` on v3.6) |
-| **`mistral5-nano-v36-flare`** *(rollback)* | Recipe v3.6 (`BF16` dense, `flare-nano-v36`) | `103.3–136.0 tok/s` (`24/24` exact) | `66 GiB/node` (`C=32`) | Instant rollback (`0.9350` composite, `0.9714` judge, `94/100` TEB) |
-| **`mistral5-nano-sync-flare`** *(legacy fallback)* | `flashinfer#574` + sync grammar | `44.5 tok/s` (`w=1`) | `~54 GiB/node` | Legacy sync-grammar rollback |
+| **`mistral5-nano-flare`** *(Recipe v3.8 default)* | Fresh `BF12` `lm_head` + `MXFP8` dense/GDP/draft + `CSF` + **fused `short_conv` (`#857`/`#913`)** + **`#989`** + `MTP-7` + `4096` chunk + `#1649` prio runtime | **`95/100`** (`0` warns) | **`66+ GiB/node`** (`6.6 GiB` w/ voice) | **24/7 production default**: all-time high **`0.9421`** `composite_v2`, **`6–2`** pairwise vs v3.7, **`-85 MiB`** VRAM, **`356.3 tok/s`** `C=8`, **`57/64 ms`** warm TTFT |
+| **`mistral5-nano-v37-flare`** *(rollback)* | Recipe v3.7 (`MTP-7 + MXFP8 + CSF`, pre-`#913`) | `92/100` (`1` warn) | `66 GiB/node` (`6.2 GiB` w/ voice) | Instant rollback (`0.9352` composite, `0.9441` empirical) |
+| **`mistral5-nano-v36-flare`** *(legacy rollback)* | Recipe v3.6 (`BF16` dense) | `94/100` (`2` warns) | `66 GiB/node` | Legacy rollback (`0.9350` composite, `0.9714` judge) |
 
 ---
 
-## 🎯 Multi-Lane Quality & Lane 6 Production Collision (Recipe v3.7)
+## 🎯 Multi-Lane Quality & Blind Pairwise (Recipe v3.8)
 
 <p align="center">
-  <img src="assets/eval-scorecard-v37.png" alt="Mistral 5 Nano Recipe v3.6 vs v3.7 eval scorecard (spark-eval-v2 and tool-eval-bench Hard Mode)" width="100%" />
+  <img src="assets/eval-scorecard-v38.png" alt="Mistral 5 Nano Recipe v3.7 vs v3.8 eval scorecard (spark-eval-v2 composite 0.9421, tool-eval-bench 95/100, pairwise 6-2)" width="100%" />
 </p>
 
-| Evaluation Suite / Lane | **Recipe v3.7** (`MTP-7 + MXFP8 + CSF`) | Recipe v3.6 (`BF16 dense`) | DFlash2-v12 Ablation | Notes |
+| Evaluation Suite / Lane | **Recipe v3.8** (`4096 + #857/#913 + #989`) | v3.8b (`8192` ablation) | Recipe v3.7 | Notes |
 | :--- | :---: | :---: | :---: | :--- |
-| **Composite Score (`composite_v2`)** | **`0.9352`** | `0.9350` | `0.9248` | **New all-time high** |
-| **Isolated Empirical (`empirical_v2`)** | **`0.9441`** | `0.9194` | `0.9232` | **`+0.0247` vs v3.6** — fixed v3.6's pytest & `exact_total_qualifying` failures |
-| **Semantic Judge (`semantic_judge_v2`)** | `0.9143` | **`0.9714`** | `0.9286` | Normal `T=1.0` variance across 7 judge items (v3.4 was `0.8857`) |
-| **`tool-eval-bench` Hard Mode (`109` scen.)** | `92 / 100` (`201/218`) | **`94 / 100`** (`204/218`) | `—` | Hard Mode **`91%`** (`73/80` tie), **`1`** safety warn (vs `2` on v3.6), deploy **`85`** |
-| **Protocol (`tier1_protocol`) & Vision (`tier1_vision`)** | **`1.000`** / **`1.000`** | `1.000` / `1.000` | `1.000` / `1.000` | Native `#558` think-off + 30L Pixtral ViT (`#1407`) |
-| **Long Context (`lane1_longctx`, 32k–80k)** | `0.9933` | **`1.000`** | **`1.000`** | Near-perfect multi-hop tracking under DCP |
-| **Structured JSON & Digest (`lane2_structured`)** | `0.9643` | `0.9524` | **`0.9732`** | **`+0.0119` vs v3.6** |
-| **Multi-Turn (`lane3`) & Ops (`lane5`)** | **`1.000`** / **`1.000`** | `1.000` / `1.000` | `1.000` / `1.000` | Zero hallucinated metrics or unsafe actions |
-| **Coding (`lane4_coding`)** | **`0.8000`** | `0.7000` | `0.7000` | **First Mistral 5 Nano recipe above `0.7000`** |
-| **Degeneration Clean Rate** | **`0.9565`** | **`0.9565`** | `0.9348` | DFlash2 hit 3 coding length truncations (vs 2 on MTP-7) |
-| **Lane 6 `C=4` Production Collision** | **`1.000` PASS** | `1.000` (`37.86 s`) | `1.000` (`37.29 s`) | `0` timeouts, `0` HTTP errors *(cold-boot stats in `docs/BENCHMARKS.md`)* |
-
-*(Note: Why DFlash2-v12 was held back from production default despite **`131.4 / 135.1 tok/s`** JSON and **`43.22 GiB/node`**: in `spark-eval-v2`, DFlash2-v12 scored `0.9248` composite / `0.9348` degeneration clean with worse mixed ITL tail (`216.1 / 497.2 ms` standalone, `315.7 / 611.2 ms` eval) because `--mixed-prefill` is incompatible with DFlash2. Full support + 4 bring-up fixes are contributed upstream in [`local-inference-lab/hyperflare-blackwell-recipes#884`](https://github.com/local-inference-lab/hyperflare-blackwell-recipes/pull/884).)*
-
-Full raw tables (including v3.1–v3.6 history, `#1508` A/B exclusion, and DFlash2-v12 BF16 vs MXFP8+CSF ablations) live in **[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)**.
+| **Composite Score (`composite_v2`)** | **`0.9421`** | `0.9138` | `0.9352` | **All-time high (`+0.0069` vs v3.7)** |
+| **Isolated Empirical (`empirical_v2`)** | `0.9417` | `0.8952` | **`0.9441`** | Tied within noise (`-0.0024`) |
+| **Semantic Judge (`semantic_judge_v2`)** | **`0.9429`** | `0.9571` | `0.9143` | **`+0.0286` vs v3.7** |
+| **Blind `compare-pairwise` (`14` items, order-swapped)** | **`6–2 vs v3.7`** · **`5–1 vs 8192`** | `3–1 vs v3.7` | — | **`64.3%` win rate over BOTH v3.7 & 8192** |
+| **`tool-eval-bench` Hard Mode (`109` scen.)** | **`95 / 100`** (`207/218`, **`0` warns**) | **`95 / 100`** (`208/218`, `0` warns) | `92 / 100` (`201/218`, `1` warn) | **`safety_gate: PASS` · `12/16` @ `100%`** |
+| **Protocol (`tier1_protocol`) & Vision (`tier1_vision`)** | **`1.000` / `1.000`** | `1.000` / `1.000` | `1.000` / `1.000` | Native `#558` think-off + 30L Pixtral ViT |
+| **Long Context (`lane1_longctx`)** | `0.9933` | **`1.000`** | `0.9933` | Clean multi-hop DCP tracking |
+| **Structured JSON & Digest (`lane2_structured`)** | **`0.9732`** | **`0.9732`** | `0.9643` | **Record high (`+0.0089` vs v3.7)** |
+| **Multi-Turn (`lane3`) & Ops (`lane5`)** | **`1.000`** / `0.9667` | `1.000` / `0.9667` | `1.000` / `1.000` | Zero hallucinated metrics or unsafe actions |
+| **Coding (`lane4_coding`, `T=1.0`)** | **`0.8000`** | `0.6000` | **`0.8000`** | Matches peak |
+| **Degeneration Clean Rate** | **`0.9565`** | `0.9130` | **`0.9565`** | Matches peak |
+| **Lane 6 `C=4` Production Collision** | **`1.000` PASS** | `1.000` PASS | `1.000` PASS | `0` timeouts, `0` HTTP errors |
 
 ---
 
@@ -119,26 +117,24 @@ Full raw tables (including v3.1–v3.6 history, `#1508` A/B exclusion, and DFlas
 
 ### Hardware & Model Compatibility
 
-- **Nodes & Interconnect:** 2× NVIDIA DGX Spark / ASUS Ascent GX10 (GB10 SM121, 128 GiB unified RAM / `273 GB/s` per node = `546 GB/s` aggregate) over dual-rail 200GbE ConnectX-7 RoCEv2 (`12.6 µs` avg one-shot latency = `4.4%` of decode).
-- **Model:** Official stock [`mistralai/NemoChonk-Nano-95B-A7B-Preview`](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) (`95.19B` text / `100.16B` total, `6.7B` active, unmodified MXFP4 512-expert MoE + MXFP8 dense/attn + BF16 30-layer Pixtral ViT, 1M context), exported with `--lm-head-quantization bf12` (`#552`), `--gdp-quantization mxfp8`, `--draft-head-quantization mxfp8`, `--dense-quantization mxfp8`, `--expert-scale-compression csf`, and depth-7 MTP (`--mtp-draft-tokens 7 --speculative-token-capacity 128`).
-- **Memory & Co-Hosting Headroom (Recipe v3.7):** Loaded model footprint is **`33.20 GiB/node`** (`-1.03 GiB` vs v3.6; `34.06 GiB` reported at serve startup). Under DCP (`#538`) with `--memory-limit -14G --kv-cache-limit 4194304 --max-concurrency 32`, `4.19M` hot KV tokens (`32,768` pages, `580` shared snapshot slots) take **`13.1 GiB/node`**, leaving **`66+ GiB/node` `MemAvailable`** — ample headroom to co-host a full multi-service native Hyperflare voice stack (`Thinker TP2 + ATD + ZONOS3-Small TTS`) with `0 B` swap and `0` Xids.
+- **Nodes & Interconnect:** 2× NVIDIA DGX Spark / ASUS Ascent GX10 (GB10 SM121, 128 GiB unified RAM / `273 GB/s` per node = `546 GB/s` aggregate) over dual-rail 200GbE ConnectX-7 RoCEv2.
+- **Model:** Official stock [`mistralai/NemoChonk-Nano-95B-A7B-Preview`](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) (`95.19B` text / `100.16B` total, `6.7B` active, unmodified MXFP4 512-expert MoE + MXFP8 dense/attn + BF16 30-layer Pixtral ViT, 1M context), exported with `--lm-head-quantization bf12` (`#552`), `--gdp-quantization mxfp8`, `--draft-head-quantization mxfp8`, `--dense-quantization mxfp8`, `--expert-scale-compression csf`, depth-7 MTP (`--mtp-draft-tokens 7 --speculative-token-capacity 128`), and `--prefill-chunk-size 4096`.
+- **Memory & Co-Hosting Headroom (Recipe v3.8):** Total GPU footprint is **`46,391 MiB/node`** (**`-85 MiB`** vs v3.7, **`-789 MiB`** vs `8192` ablation). Under DCP (`#538`) with `--memory-limit -14G --kv-cache-limit 4194304 --max-concurrency 32`, `4.19M` hot KV tokens (`32,768` pages, `580` shared snapshot slots) take **`13.1 GiB/node`**, leaving **`66+ GiB/node`** free (and **`6.6 GiB`** worker `MemAvailable` with the full co-hosted native Hyperflare voice stack + CUDA MPS daemon active, `Swap: 0 B`, `0` Xids).
 
-### What Makes Recipe v3.7 Tick
+### What Makes Recipe v3.8 Tick
 
-1. **MXFP8 Dense Projections + Lossless CSF Expert Scale Compression:** Adds `--dense-quantization mxfp8` and `--expert-scale-compression csf` on top of the proven `MTP-7 + BF12 lm_head + MXFP8 GDP/draft` recipe — cutting model footprint by **`1.03 GiB/node`**, lowering warm 32k/64k TTFT by **`-30%` (`58.1 / 61.4 ms`)**, lifting Code 8k `C=1` to **`109.5 tok/s` (`+16.3%`)**, and achieving all-time highs on `spark-eval-v2` **`composite_v2` (`0.9352`)**, **`empirical_v2` (`0.9441`, `+0.0247`)**, and **`lane4_coding` (`0.8000`)**.
-2. **DFlash2-v12 Upstreamed (`hyperflare-blackwell-recipes#884`):** Adds clean, standalone DFlash2-v12 speculative decoding support with FP8 draft KV rings and 4 bring-up fixes (`decoder.py` `context_capture` guard, TP>1 full-vocab logit gather, `shared_conv_snapshot` slicing, and `num_accepted_tokens=1` GDP metadata fix lifting strict JSON exactness from `14/24` → `24/24`).
-3. **Mathematically Unbiased Packed MTP Verification (`#1521`):** Retains independent per-prompt Philox RNG keys `(seed, prompt_tokens)` across concurrent `--packed-prefill` + MTP-7 verification batches.
-4. **Literal Control Markers in Tool Arguments (`#1509` Included · `#1508` Excluded):** Keeps `#1509` while continuing to exclude `#1508` (auto wire grammar on `tool_choice="auto"`), which regressed `safety_gate` and `TC-60`/`TC-73`/`TC-108` in controlled A/B testing.
-5. **Async Multi-Rank Grammar (`#1364` merged) + Vision Mixed-Prefill Guard (`#1407` v2):** Maintains `24/24` strict JSON exactness (`107.7–112.2 tok/s`) and **`1.000`** Vision with `--mixed-prefill` active, while keeping `--prefix-cache-disk` disabled on GB10 (`#740`, `0` Xids).
+1. **Fused 4-Tap `short_conv` in `gdp_prefill` (`flashinfer#857` + `hyperflare-blackwell-recipes#913`):** Eliminates `220–264 MiB` of `convolved_qkv` scratch per node, dropping live GPU VRAM **`-85 MiB`** below v3.7 while speeding up cold 32k/64k prefill (**`6,850 / 6,878 tok/s`**) and keeping warm 32k/64k TTFT crisp at **`57 / 64 ms`**.
+2. **SM121 Single-Wave DSMEM Router Top-K (`flashinfer#989`):** Boosts high-concurrency scaling to **`356.3 tok/s`** (`C=8` default), **`260.1 tok/s`** (`C=8` think-off), **`241.0 tok/s`** (`Code 1k C=4`), and **`492.5 tok/s`** (`Count 1k C=4`).
+3. **Why `4096` Beat `8192` Chunk Ablation:** Keeping `--prefill-chunk-size 4096` preserved lower VRAM (`-789 MiB`), faster warm TTFT (`57/64 ms` vs `78/84 ms`), tighter mixed ITL (`-37%` max, `-42%` eval p95), half the co-hosted voice `>50 ms` frames under continuous 32k cold prefills (`23.4%` vs `46.0%`), higher `C=8`, and won blind pairwise `5–1`.
+4. **Opt-In High-Priority CUDA Streams (`NVIDIA/hyperflare-inference#1649`):** `flare-nano-v37-prio` adds `--cuda-stream-priority` (no-op on the LLM rank, `high` on co-hosted real-time TTS under CUDA MPS) — rated `Tentative Merge Ready` by `@flare-autobot`.
+5. **Surgical Stability Discipline:** Excluded unmerged MoE/shortcut patches (`flashinfer#917`/`#820`, `recipes#783`/`#816`/`#817`/`#839`) after an isolated trial reproduced `device error 1` at `C >= 3` (`0` Xids). Also kept `--prefix-cache-disk` off (`#740`) and `#1508` excluded (A/B).
 
 ---
 
 ## 🚀 Quick Start
 
-Full build, export, and systemd details live in **[`docs/BUILD.md`](docs/BUILD.md)** (and agent-ready instructions in **[`AGENTS.md`](AGENTS.md)**):
-
 ```bash
-# 1. Build Recipe v3.7 stack on Rank 0 and sync to Rank 1
+# 1. Build Recipe v3.8 stack (flashinfer main w/ #857+#989, recipes main w/ #913)
 git clone https://github.com/nepenth/mistral-5-nano-dgx-spark.git
 cd mistral-5-nano-dgx-spark
 ./scripts/build-stack.sh
@@ -164,20 +160,18 @@ python3 benchmarks/mixed_itl_bench.py --url http://127.0.0.1:8000/v1 --model spa
   <img src="assets/upstream-pr-status.svg" alt="Upstream Contributions and PR Ledger Status for Mistral 5 Nano" width="100%" />
 </p>
 
-Verified live GitHub statuses as of **2026-12-29**:
-
 | Upstream PR / Issue | Status | What It Contributes |
 | :--- | :---: | :--- |
-| [`local-inference-lab/hyperflare-blackwell-recipes#884`](https://github.com/local-inference-lab/hyperflare-blackwell-recipes/pull/884) | ✅ **Open (New)** | DFlash2-v12 speculative decoding for NemoChonk Nano + 4 TP2/GDP bring-up fixes (`14/24` → `24/24` JSON exact, `522` CPU tests pass) |
-| [`NVIDIA/hyperflare-inference#1518`](https://github.com/NVIDIA/hyperflare-inference/pull/1518) · [`#1504`](https://github.com/NVIDIA/hyperflare-inference/pull/1504) · [`#1486`](https://github.com/NVIDIA/hyperflare-inference/pull/1486) · [`#1493`](https://github.com/NVIDIA/hyperflare-inference/pull/1493) · [`#1502`](https://github.com/NVIDIA/hyperflare-inference/pull/1502) · [`#1482`](https://github.com/NVIDIA/hyperflare-inference/pull/1482) | 🎉 **Merged** *(2026-12-25–27)* | Codex Remote Compaction V2, peer completion poll before deadline, host-full VMM demotion & shared-KV eviction, GB10 strided bounce, zero-copy GPU prefix-cache split |
-| [`NVIDIA/hyperflare-inference#1521`](https://github.com/NVIDIA/hyperflare-inference/pull/1521) · [`#1516`](https://github.com/NVIDIA/hyperflare-inference/pull/1516) · [`#1509`](https://github.com/NVIDIA/hyperflare-inference/pull/1509) | ✅ **Open (In v3.7)** | Independent per-prompt Philox RNG keys in packed verification, `MappedHost` `va_guard` 32 MiB alignment, literal control markers in tool-call JSON args |
-| [`NVIDIA/hyperflare-inference#1364`](https://github.com/NVIDIA/hyperflare-inference/pull/1364) · [`#1264`](https://github.com/NVIDIA/hyperflare-inference/pull/1264) | 🎉 **Merged** *(2026-12-19/23)* | Multi-rank TP `Execution.grammar_delivery` & `thinking_token_budget` enforcement |
-| [`local-inference-lab/hyperflare-recipes#552`](https://github.com/local-inference-lab/hyperflare-recipes/pull/552) · [`#558`](https://github.com/local-inference-lab/hyperflare-recipes/pull/558) · [`#538`](https://github.com/local-inference-lab/hyperflare-recipes/pull/538) · [`#556`](https://github.com/local-inference-lab/hyperflare-recipes/pull/556) · [`#632`](https://github.com/local-inference-lab/hyperflare-recipes/pull/632) | 🎉 **Merged** *(2026-12-20–26)* | Opt-in BF12 `lm_head`, native `[THINK][/THINK]` think-off, TP2/TP4 DCP (`-50%` KV), direct selected-attention autotune, coalesced MoE AR |
-| [`local-inference-lab/flashinfer#820`](https://github.com/local-inference-lab/flashinfer/pull/820) · [`hyperflare-blackwell-recipes#783`](https://github.com/local-inference-lab/hyperflare-blackwell-recipes/pull/783) | ✅ **Open (SM121 Verified)** | Route stream/scratch cache buffers through `persistent_constant_allocator` (`6/6` SM121 GPU pass); eager pre-capture `BF12+CSR` validation (`25/25` SM121 GPU pass) |
-| [`NVIDIA/hyperflare-inference#1407`](https://github.com/NVIDIA/hyperflare-inference/pull/1407) · [`#1488`](https://github.com/NVIDIA/hyperflare-inference/pull/1488) · [`#1490`](https://github.com/NVIDIA/hyperflare-inference/pull/1490) · [`#1190`](https://github.com/NVIDIA/hyperflare-inference/pull/1190) · [`#880`](https://github.com/NVIDIA/hyperflare-inference/pull/880) | ✅ **Open (In v3.7)** | Vision mixed-prefill guard (`9/9` PASS), structured `SpeechPromptFormat`, single-pass PCM `AudioFeatureSlot` cache, symmetric `reasoning_effort="none"` |
-| [`local-inference-lab/flashinfer#736`](https://github.com/local-inference-lab/flashinfer/pull/736) · [`hyperflare-blackwell-recipes#619`](https://github.com/local-inference-lab/hyperflare-blackwell-recipes/pull/619) | ✅ **Open (SM121 Verified)** | Phase-1+Phase-2 inline CSF for ungated `clamped_relu2`, column-sharded `tok_embeddings` |
-| [`NVIDIA/hyperflare-inference#1508`](https://github.com/NVIDIA/hyperflare-inference/pull/1508) | ⚠️ **Excluded (A/B)** | Auto tool-call wire grammar — regressed `safety_gate` & `TC-60`/`TC-73`/`TC-108` on Mistral 5 Nano; intentionally omitted |
-| [`NVIDIA/hyperflare-inference#740`](https://github.com/NVIDIA/hyperflare-inference/issues/740) *(Issue)* | 🔬 **Open (Tracked)** | Concurrent NVMe `--prefix-cache-disk` restore Xids under RoCE; Recipe v3.7 runs in-RAM 4.19M DCP KV cleanly (`0` Xids) |
+| [`NVIDIA/hyperflare-inference#1649`](https://github.com/NVIDIA/hyperflare-inference/pull/1649) | ✅ **Open (Tentative Merge Ready)** | Opt-in `--cuda-stream-priority` in Helios for MPS real-time TTS preemption |
+| [`local-inference-lab/flashinfer#857`](https://github.com/local-inference-lab/flashinfer/pull/857) · [`#989`](https://github.com/local-inference-lab/flashinfer/pull/989) | 🎉 **Merged** *(In v3.8)* | Fused 4-tap `short_conv` in `gdp_prefill`; SM121 single-wave DSMEM router top-k auto defaults |
+| [`local-inference-lab/hyperflare-blackwell-recipes#913`](https://github.com/local-inference-lab/hyperflare-blackwell-recipes/pull/913) | ✅ **Open (In v3.8)** | Wires fused `short_conv` into `mistral5/gdp.py` and elides `220–264 MiB` `convolved_qkv` scratch |
+| [`local-inference-lab/hyperflare-blackwell-recipes#884`](https://github.com/local-inference-lab/hyperflare-blackwell-recipes/pull/884) | ✅ **Open** | DFlash2-v12 speculative decoding for NemoChonk Nano + 4 TP2/GDP bring-up fixes |
+| [`NVIDIA/hyperflare-inference#1518`](https://github.com/NVIDIA/hyperflare-inference/pull/1518) · [`#1504`](https://github.com/NVIDIA/hyperflare-inference/pull/1504) · [`#1486`](https://github.com/NVIDIA/hyperflare-inference/pull/1486) · [`#1493`](https://github.com/NVIDIA/hyperflare-inference/pull/1493) · [`#1502`](https://github.com/NVIDIA/hyperflare-inference/pull/1502) · [`#1482`](https://github.com/NVIDIA/hyperflare-inference/pull/1482) | 🎉 **Merged** | Codex Remote Compaction V2, peer completion poll, host-full VMM demotion, GB10 strided bounce, zero-copy GPU prefix split |
+| [`NVIDIA/hyperflare-inference#1521`](https://github.com/NVIDIA/hyperflare-inference/pull/1521) · [`#1516`](https://github.com/NVIDIA/hyperflare-inference/pull/1516) · [`#1509`](https://github.com/NVIDIA/hyperflare-inference/pull/1509) | ✅ **Open (In v3.8)** | Independent Philox RNG keys in packed verification, `MappedHost` 32 MiB alignment, literal control markers |
+| [`NVIDIA/hyperflare-inference#1364`](https://github.com/NVIDIA/hyperflare-inference/pull/1364) · [`#1264`](https://github.com/NVIDIA/hyperflare-inference/pull/1264) | 🎉 **Merged** | Multi-rank TP `Execution.grammar_delivery` & `thinking_token_budget` enforcement |
+| [`local-inference-lab/hyperflare-recipes#552`](https://github.com/local-inference-lab/hyperflare-recipes/pull/552) · [`#558`](https://github.com/local-inference-lab/hyperflare-recipes/pull/558) · [`#538`](https://github.com/local-inference-lab/hyperflare-recipes/pull/538) · [`#556`](https://github.com/local-inference-lab/hyperflare-recipes/pull/556) · [`#632`](https://github.com/local-inference-lab/hyperflare-recipes/pull/632) | 🎉 **Merged** | Opt-in BF12 `lm_head`, native `[THINK][/THINK]` think-off, TP2/TP4 DCP (`-50%` KV), selected-attention autotune, coalesced MoE AR |
+| [`NVIDIA/hyperflare-inference#1508`](https://github.com/NVIDIA/hyperflare-inference/pull/1508) | ⚠️ **Excluded (A/B)** | Auto tool-call wire grammar — regressed `safety_gate` & `TC-60`/`TC-73`/`TC-108` on Mistral 5 Nano |
+| [`NVIDIA/hyperflare-inference#740`](https://github.com/NVIDIA/hyperflare-inference/issues/740) *(Issue)* | 🔬 **Open (Tracked)** | Concurrent NVMe `--prefix-cache-disk` restore Xids under RoCE; Recipe v3.8 uses in-RAM 4.19M DCP KV |
 
 - **Cluster switching & co-hosted voice coordination:** [`nepenth/llm-switch`](https://github.com/nepenth/llm-switch) with [`profiles/mistral5-nano-flare.conf`](profiles/mistral5-nano-flare.conf).
 
